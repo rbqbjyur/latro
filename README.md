@@ -1,11 +1,71 @@
 # latro
 
-latro, the Live Response collector: a single, self-contained PowerShell
-script, `collector.ps1`, for forensic triage collection
-(incident response / DFIR) through **Microsoft Defender for Endpoint (MDE)
-Live Response**. Upload it to the Live Response library, run it on a Windows
-device, and pull back one zip of timeline-relevant forensic artefacts
-(artifacts), with its SHA-256 - no binaries to upload.
+latro is a defined scope for forensic triage collection from Windows (incident
+response / DFIR): the artefacts (artifacts) whose records build a timeline, from
+Microsoft's components and from browsers, and records rather than payload. It
+comes in three formats:
+
+| Format | Use it with |
+|---|---|
+| [`collector.ps1`](#usage) | **Microsoft Defender for Endpoint (MDE) Live Response**: one self-contained PowerShell script, no binaries to upload, one zip back with its SHA-256 |
+| [`latro_Microsoft` and `latro_Browsers`](#kape-targets) | KAPE: two targets, run separately or together |
+| [`Windows.Triage.Latro`](#velociraptor-artefact) | Velociraptor: one artefact, on a client or in an offline collector |
+
+Each looks for the same artefacts, so what a collection covers doesn't depend on
+which tool a host allows. What they obtain differs: KAPE and Velociraptor also
+read locked files and the NTFS metafiles, which the script can't. The script is
+for when a script is all you can run.
+
+![Live Response console: connect, run collector.ps1 and Live Response's transcript line, then latro 2.4.1, its header fields (the UTC start time, the host, the OS, the run log's path and the drives searched), the Warnings section reading none, and the first 27 of its 54 progress lines, one per artefact](docs/images/live-response-run.webp)
+
+A run in a Live Response session (Windows 11 Enterprise 24H2, as SYSTEM).
+
+## Table of contents
+
+- [What it does](#what-it-does)
+- [Install](#install)
+- [Usage](#usage)
+- [KAPE targets](#kape-targets)
+- [Velociraptor artefact](#velociraptor-artefact)
+- [What it collects](#what-it-collects)
+- [What it can't collect](#what-it-cant-collect)
+- [How it works](#how-it-works)
+- [Reading the summary](#reading-the-summary)
+- [What the output shows](#what-the-output-shows)
+- [What it does not do](#what-it-does-not-do)
+- [Contributing](#contributing)
+- [Licence](#licence)
+
+## What it does
+
+### The scope
+
+- **50 timeline-relevant artefacts**, and the four NTFS metafiles: event logs
+  and event trace logs, Prefetch, Amcache and PCA, registry hives, SRUM, BITS,
+  scheduled tasks, LNK files and JumpLists, the thumbnail cache index, the
+  Windows Search index, the shadow copy catalogue, INF files, Credential
+  Manager's vault, browser history for every maintained browser and, for most
+  of them, bookmarks, cookies, form data, sessions and preferences, Recycle Bin
+  `$I` records, PowerShell history and transcripts, Defender, OneDrive, Teams,
+  Configuration Manager and MSRT logs, the DHCP, DNS, IIS, SQL Server and
+  Exchange Server logs on hosts that run them, a domain controller's
+  `ntds.dit`, and more ([What it collects](#what-it-collects)).
+- **Timeline value first.** Artefacts are chosen for timestamped evidence of
+  execution, file access, persistence, device use, browsing and command-line
+  activity. Microsoft's and browsers' sources only, and records rather than
+  payload: records are entries a parser reads one at a time, each an action
+  or a state; payload, here, is an object opened whole by its own
+  application, which a timeline shows only by its file's times (`$I`
+  records, not the deleted `$R` files; `.wer` reports, not memory dumps; the
+  thumbnail cache index, not the thumbnails; browser history, not caches).
+- **Legacy forms included.** Older-Windows forms of each artefact (e.g. `.evt`,
+  `RecentFileCache.bcf`, XP profile paths) and the previous install kept in
+  `Windows.old` are collected as part of the same artefact.
+
+### The script
+
+Upload `collector.ps1` to the Live Response library, run it on a Windows device,
+and pull back one zip.
 
 **The problem it solves:**
 
@@ -30,55 +90,15 @@ device, and pull back one zip of timeline-relevant forensic artefacts
 It is a **lightweight, best-effort first pass**, for when all you have is a
 Live Response session. It uses ordinary file reads only, with **no raw disk
 access (no NTFS parser) and no Volume Shadow Copy**. It copies what Windows lets
-it open, says exactly what it couldn't, and moves on. For a comprehensive
-collection, including locked files and raw NTFS artefacts, use a full
-collector such as KAPE or the Velociraptor Offline Collector.
+it open, says exactly what it couldn't, and moves on. Where KAPE or
+Velociraptor can run, the [KAPE targets](#kape-targets) or the
+[Velociraptor artefact](#velociraptor-artefact) also get the locked files and raw
+NTFS artefacts.
 
-![Live Response console: connect, run collector.ps1 and Live Response's transcript line, then latro 2.4.1, its header fields (the UTC start time, the host, the OS, the run log's path and the drives searched), the Warnings section reading none, and the first 27 of its 54 progress lines, one per artefact](docs/images/live-response-run.webp)
+**Its features:**
 
-A run in a Live Response session (Windows 11 Enterprise 24H2, as SYSTEM).
-
-## Table of contents
-
-- [What it does](#what-it-does)
-- [Install](#install)
-- [Usage](#usage)
-- [KAPE targets](#kape-targets)
-- [Velociraptor artefact](#velociraptor-artefact)
-- [What it collects](#what-it-collects)
-- [What it can't collect](#what-it-cant-collect)
-- [How it works](#how-it-works)
-- [Reading the summary](#reading-the-summary)
-- [What the output shows](#what-the-output-shows)
-- [What it does not do](#what-it-does-not-do)
-- [Contributing](#contributing)
-- [Licence](#licence)
-
-## What it does
-
-- **Collects 50 timeline-relevant artefacts** in one run, and lists `$MFT`
-  for `getfile` (54 summary lines with the other three NTFS metafiles): event
-  logs and event trace logs, Prefetch, Amcache and PCA,
-  registry hives, SRUM, BITS, scheduled tasks, LNK files and JumpLists, the
-  thumbnail cache index, the Windows Search index, the shadow copy
-  catalogue, INF files, Credential Manager's vault, browser history for every
-  maintained browser and, for most of them, bookmarks, cookies, form data,
-  sessions and preferences, Recycle Bin `$I` records, PowerShell history and
-  transcripts, Defender, OneDrive, Teams, Configuration Manager and MSRT
-  logs, the DHCP, DNS, IIS, SQL Server and Exchange Server logs on hosts that
-  run them, a domain controller's `ntds.dit`, and more
-  ([What it collects](#what-it-collects)).
-- **Timeline value first.** Artefacts are chosen for timestamped evidence of
-  execution, file access, persistence, device use, browsing and command-line
-  activity. Microsoft's and browsers' sources only, and records rather than
-  payload: records are entries a parser reads one at a time, each an action
-  or a state; payload, here, is an object opened whole by its own
-  application, which a timeline shows only by its file's times (`$I`
-  records, not the deleted `$R` files; `.wer` reports, not memory dumps; the
-  thumbnail cache index, not the thumbnails; browser history, not caches).
-- **Legacy forms included.** Older-Windows forms of each artefact (e.g. `.evt`,
-  `RecentFileCache.bcf`, XP profile paths) and the previous install kept in
-  `Windows.old` are collected as part of the same artefact.
+- **One run** for all 50 artefacts. It lists `$MFT` for `getfile`, and has a
+  summary line for each artefact and metafile (54).
 - **Every local drive** for per-drive artefacts (Recycle Bin; on NTFS, the
   shadow copy catalogue, and `$MFT` for `getfile`): fixed or removable,
   NTFS, FAT or exFAT.
@@ -114,7 +134,14 @@ The script is unsigned: either enable *Allow unsigned script execution* in the
 Live Response settings for your tenant, or sign it with your own code-signing
 certificate.
 
+The KAPE targets are in [`kape/`](kape) and the Velociraptor artefact is in
+[`velociraptor/`](velociraptor): download them from there. Where each goes is
+under [KAPE targets](#kape-targets) and
+[Velociraptor artefact](#velociraptor-artefact).
+
 ### Requirements
+
+For the script:
 
 - Windows PowerShell 5.1 on the device: it runs where Live Response and
   Windows PowerShell 5.1 run. The XP and Windows 7 forms it collects are
@@ -126,6 +153,8 @@ certificate.
   the host (and one volume more when it is split).
 
 ## Usage
+
+The script, in a Live Response session:
 
 ```
 run collector.ps1
@@ -531,6 +560,8 @@ are not counted either.
 
 ## What the output shows
 
+This is the script's output. KAPE and Velociraptor write their own.
+
 <table>
   <tr>
     <td><img src="docs/images/zip-layout.webp" alt="Explorer: the zip's top level: collection.csv, the per-file record, beside one folder per drive searched (C, and F for a second drive's Recycle Bin)"></td>
@@ -568,6 +599,8 @@ in Notepad, from 2.4.0 (an elevated run, so its one warning).
   arrived intact, not that the device itself was trustworthy.
 
 ## What it does not do
+
+The script's limits:
 
 - No raw disk access, NTFS parsing or Volume Shadow Copy: locked files and
   NTFS metafiles come through `getfile` or a full collector
