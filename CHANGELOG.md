@@ -1,8 +1,15 @@
 # Changelog
 
-Notable changes to `collector.ps1`. The format follows
+Notable changes to `collector.ps1` and its KAPE targets. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## Unreleased
+
+### Added
+- Two KAPE targets with the script's scope, `kape/latro_Microsoft.tkape` and
+  `kape/latro_Browsers.tkape`, to run separately or together. They reference
+  KapeFiles targets where those take no payload. `collector.ps1` is unchanged.
 
 ## 2.4.1 - 2026-11-24
 

@@ -43,6 +43,7 @@ A run in a Live Response session (Windows 11 Enterprise 24H2, as SYSTEM).
 - [What it does](#what-it-does)
 - [Install](#install)
 - [Usage](#usage)
+- [KAPE targets](#kape-targets)
 - [What it collects](#what-it-collects)
 - [What it can't collect](#what-it-cant-collect)
 - [How it works](#how-it-works)
@@ -168,6 +169,40 @@ read, with a warning; `Log` is left out when there is no run log. Next come the 
 known by then (`none` when there are none) and one progress line per artefact,
 `[01/54] Collecting $LogFile` to `[54/54] Collecting Windows Timeline`. The
 end of the run is under [Reading the summary](#reading-the-summary).
+
+## KAPE targets
+
+Where KAPE can be used, two targets in [`kape/`](kape) give it the same scope,
+without `collector.ps1`. KAPE also reads what the script can't: the NTFS
+metafiles, locked hives and other files held open.
+
+| Target | Collects |
+|---|---|
+| [`latro_Microsoft.tkape`](kape/latro_Microsoft.tkape) | everything under [What it collects](#what-it-collects) except the browser rows |
+| [`latro_Browsers.tkape`](kape/latro_Browsers.tkape) | the browser rows |
+
+Copy them to KAPE's `Targets\!Local\` and run either or both:
+
+```
+kape.exe --tsource C: --tdest <folder> --target latro_Microsoft,latro_Browsers --tdd false
+```
+
+- They reference the [KapeFiles](https://github.com/EricZimmerman/KapeFiles)
+  targets that bring in an artefact without payload, so KAPE's own targets
+  have to be present (`kape.exe --sync`). Everything else is single lines.
+  Checked with KAPE 1.3.0.2 and KapeFiles of 2026-12-23 (`cd902ce`).
+- Some referenced targets take a little more than the script: packaged apps'
+  hives, `BBI`, `DRIVERS` and similar hives, registry transaction files, more
+  event trace logs, the rest of the DHCP server, NTDS and Windows Search
+  folders, `netlogon.*`, and all of Internet Explorer's local and roaming
+  folders.
+- The one for the Startup folders takes less: not their subfolders.
+- `--tdd false` copies every file, as the script does. Without it KAPE leaves
+  out a file whose content it has already copied and lists it in its SkipLog.
+- KAPE reads one drive per run. The script takes the Recycle Bin, and lists
+  the NTFS metafiles, on every local drive: run KAPE once per drive for those.
+- PowerShell transcripts in a folder set by policy are not collected: a target
+  can't read the registry.
 
 ## What it collects
 
@@ -512,7 +547,8 @@ welcome.
 - **Adding an artefact** is a row in the `$artefacts` table in `collector.ps1`
   (its fields are documented above the table) and a row in this README's
   table; a legacy form of an existing artefact is another path pattern in its
-  row, after the current one.
+  row, after the current one. The same path goes into its [KAPE
+  target](#kape-targets), unless a KapeFiles target it references has it.
 - **Conventions:** Windows PowerShell 5.1 and Microsoft's in-box modules
   only, nothing installed first; no child processes, and `Add-Type` only to
   load .NET's `System.IO.Compression` assemblies; PSScriptAnalyzer-clean;
@@ -526,3 +562,7 @@ welcome.
 [0BSD](LICENSE) (Zero-Clause BSD). Copyright (C) 2026 by outis.
 Use it for anything, with no attribution required; provided as is, with no
 warranty.
+
+The [KAPE targets](kape) also contain lines copied from
+[KapeFiles](https://github.com/EricZimmerman/KapeFiles), which are under the
+MIT licence, Copyright (c) 2023 Eric Zimmerman; its text is in each file.
