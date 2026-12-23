@@ -122,21 +122,26 @@ NTFS artefacts.
 ## Install
 
 ```powershell
-# Download collector.ps1 from the latest release, then check it against the
-# SHA-256 in the release notes:
+# Download the files you need from the latest release, then check them against
+# the SHA-256 values in the release notes:
 Get-FileHash .\collector.ps1 -Algorithm SHA256
 ```
 
 Latest release: https://github.com/rbqbjyur/latro/releases/latest
+
+| File | For |
+|---|---|
+| `collector.ps1` | Live Response |
+| `latro_Microsoft.tkape`, `latro_Browsers.tkape` | KAPE |
+| `Windows.Triage.Latro.yaml` | Velociraptor; `Windows.Triage.Latro.zip` holds the same file, for Velociraptor's import |
 
 Upload `collector.ps1` to the Live Response library in the Defender portal.
 The script is unsigned: either enable *Allow unsigned script execution* in the
 Live Response settings for your tenant, or sign it with your own code-signing
 certificate.
 
-The KAPE targets are in [`kape/`](kape) and the Velociraptor artefact is in
-[`velociraptor/`](velociraptor): download them from there. Where each goes is
-under [KAPE targets](#kape-targets) and
+Where the KAPE targets and the Velociraptor artefact go is under
+[KAPE targets](#kape-targets) and
 [Velociraptor artefact](#velociraptor-artefact).
 
 ### Requirements
