@@ -239,7 +239,11 @@ velociraptor.exe --definitions <folder of the .yaml> artifacts collect Windows.T
   an `.idx` file beside it. In an offline collector's zip that includes hives
   and databases read while Windows had them open: rebuild them from the `.idx`
   before another tool parses them. `StoredSize` and `StoredSha256` in `Uploads`
-  are of the stored bytes; the original calls that hash `SourceFileSha256`.
+  are of the stored bytes; the original's `SourceFileSha256` is empty on every
+  row.
+- A file made only of empty ranges is stored as 0 bytes, with no error. In the
+  tests that included the shadow copy catalogue on a volume with shadow copies:
+  look for `StoredSize` 0.
 - The NTFS metafiles are read from the live volume only, also when shadow
   copies are searched.
 - Empty files are listed in `All_Matches_Metadata` and not uploaded.
