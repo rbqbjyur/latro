@@ -5,17 +5,25 @@ artefact. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 2.5.0 - 2026-12-23
+
+latro now comes in three formats, all at one version. The script collects what
+2.4.1 collects; only its version number changed.
+
+Known issue, also in earlier versions: where the script can read Windows' build
+but not its name, the header has no `OS` line and no warning says so.
 
 ### Added
 - Two KAPE targets with the script's scope, `kape/latro_Microsoft.tkape` and
   `kape/latro_Browsers.tkape`, to run separately or together. They reference
-  KapeFiles targets where those take no payload. `collector.ps1` is unchanged.
+  KapeFiles targets where those take no payload.
 - A Velociraptor artefact with the same scope,
   `velociraptor/Windows.Triage.Latro.yaml`: a shorter fork of
   `Windows.Triage.Targets`, its paths generated from the two KAPE targets. It
   collects `latro_Microsoft` by default and `latro_Browsers` if chosen, from
   every ready local drive.
+- `Windows.Triage.Latro.zip` in each release: the same artefact in the form
+  Velociraptor's own import (`Server.Import.ArtifactBundle`) takes.
 
 ## 2.4.1 - 2026-11-24
 

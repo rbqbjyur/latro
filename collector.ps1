@@ -62,7 +62,7 @@ param()
 
 # ============================== CONFIG ==============================
 
-$CollectorVersion = '2.4.1'
+$CollectorVersion = '2.5.0'
 
 # No script-wide error suppression: every unit of work has its own try/catch,
 # so an error nobody anticipated shows (in the Live Response transcript) rather
