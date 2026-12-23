@@ -1,0 +1,1767 @@
+# SPDX-License-Identifier: 0BSD AND MIT
+# Copyright (C) 2026 by outis
+Description: Browser artefacts in latro's scope
+Author: outis
+Version: 1.0
+Id: 0f756660-81fc-40c8-aa3b-d0944996356d
+RecreateDirectories: true
+Targets:
+    -
+        Name: InternetExplorer
+        Category: Communications
+        Path: InternetExplorer.tkape
+    -
+        Name: Edge Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Edge Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\Network
+        FileMask: Cookies*
+    -
+        Name: Edge Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Edge History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\
+        FileMask: History*
+    -
+        Name: Edge Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Edge Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Edge Secure Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Edge SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\Sync Data
+        FileMask: SyncData.sqlite3
+    -
+        Name: Edge Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\Sessions\
+    -
+        Name: Edge Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Edge Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Edge Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\
+        FileMask: Last Session
+    -
+        Name: Edge Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Edge Local Storage
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge\User Data\*\Local Storage\leveldb\
+        Recursive: true
+    -
+        Name: Edge Beta Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Edge Beta Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\Network
+        FileMask: Cookies*
+    -
+        Name: Edge Beta Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Edge Beta History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\
+        FileMask: History*
+    -
+        Name: Edge Beta Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Edge Beta Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Edge Beta SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\Sync Data
+        FileMask: SyncData.sqlite3
+    -
+        Name: Edge Beta Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\Sessions\
+    -
+        Name: Edge Beta Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Edge Beta Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Edge Beta Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\
+        FileMask: Last Session
+    -
+        Name: Edge Beta Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Edge Beta Local Storage
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Beta\User Data\*\Local Storage\leveldb\
+        Recursive: true
+    -
+        Name: Edge Dev Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Edge Dev Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\Network
+        FileMask: Cookies*
+    -
+        Name: Edge Dev Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Edge Dev History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\
+        FileMask: History*
+    -
+        Name: Edge Dev Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Edge Dev Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Edge Dev SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\Sync Data
+        FileMask: SyncData.sqlite3
+    -
+        Name: Edge Dev Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\Sessions\
+    -
+        Name: Edge Dev Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Edge Dev Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Edge Dev Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\
+        FileMask: Last Session
+    -
+        Name: Edge Dev Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Edge Dev Local Storage
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge Dev\User Data\*\Local Storage\leveldb\
+        Recursive: true
+    -
+        Name: Edge SxS Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Edge SxS Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\Network
+        FileMask: Cookies*
+    -
+        Name: Edge SxS Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Edge SxS History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\
+        FileMask: History*
+    -
+        Name: Edge SxS Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Edge SxS Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Edge SxS SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\Sync Data
+        FileMask: SyncData.sqlite3
+    -
+        Name: Edge SxS Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\Sessions\
+    -
+        Name: Edge SxS Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Edge SxS Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Edge SxS Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\
+        FileMask: Last Session
+    -
+        Name: Edge SxS Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Edge SxS Local Storage
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Edge SxS\User Data\*\Local Storage\leveldb\
+        Recursive: true
+    -
+        Name: Chrome Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Chrome Cookies
+        Category: SQLDatabases
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\Network\
+        FileMask: Cookies*
+    -
+        Name: Browser Extensions
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: Extension Activity
+    -
+        Name: Chrome Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Chrome History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: History*
+    -
+        Name: Chrome Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: Archived History*
+    -
+        Name: Chrome Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Chrome SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\Sync Data
+        FileMask: SyncData.sqlite3
+    -
+        Name: Chrome Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\Sessions\
+    -
+        Name: Chrome Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Chrome Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Chrome Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: Last Session
+    -
+        Name: Chrome Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Browser Web Storage
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome\User Data\*\Local Storage\
+        Recursive: true
+    -
+        Name: Chrome Beta Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Chrome Beta Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Chrome Beta History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\
+        FileMask: History*
+    -
+        Name: Chrome Beta Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Chrome Beta Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Chrome Beta SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\Sync Data
+        FileMask: SyncData.sqlite3
+    -
+        Name: Chrome Beta Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\Sessions\
+    -
+        Name: Chrome Beta Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Chrome Beta Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Chrome Beta Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\
+        FileMask: Last Session
+    -
+        Name: Chrome Beta Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Chrome Beta Local Storage
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Beta\User Data\*\Local Storage\leveldb\
+        Recursive: true
+    -
+        Name: Chrome Dev Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Chrome Dev Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Chrome Dev History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\
+        FileMask: History*
+    -
+        Name: Chrome Dev Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Chrome Dev Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Chrome Dev SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\Sync Data
+        FileMask: SyncData.sqlite3
+    -
+        Name: Chrome Dev Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\Sessions\
+    -
+        Name: Chrome Dev Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Chrome Dev Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Chrome Dev Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\
+        FileMask: Last Session
+    -
+        Name: Chrome Dev Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Chrome Dev Local Storage
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome Dev\User Data\*\Local Storage\leveldb\
+        Recursive: true
+    -
+        Name: Chrome SxS Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Chrome SxS Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Chrome SxS History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\
+        FileMask: History*
+    -
+        Name: Chrome SxS Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Chrome SxS Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Chrome SxS SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\Sync Data
+        FileMask: SyncData.sqlite3
+    -
+        Name: Chrome SxS Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\Sessions\
+    -
+        Name: Chrome SxS Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Chrome SxS Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Chrome SxS Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\
+        FileMask: Last Session
+    -
+        Name: Chrome SxS Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Chrome SxS Local Storage
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Google\Chrome SxS\User Data\*\Local Storage\leveldb\
+        Recursive: true
+    -
+        Name: Chromium Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Chromium Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Chromium History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\
+        FileMask: History*
+    -
+        Name: Chromium Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Chromium Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Chromium Secure Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Chromium SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\Sync Data
+        FileMask: SyncData.sqlite3
+    -
+        Name: Chromium Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\Sessions\
+    -
+        Name: Chromium Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Chromium Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Chromium Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\
+        FileMask: Last Session
+    -
+        Name: Chromium Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Chromium Local Storage
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Chromium\User Data\*\Local Storage\leveldb\
+        Recursive: true
+    -
+        Name: Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\
+        FileMask: History*
+    -
+        Name: Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Login Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\
+        FileMask: Login Data
+    -
+        Name: Browser Sessions
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\Sessions\
+    -
+        Name: Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Vivaldi Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Vivaldi\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Vivaldi\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Vivaldi Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Vivaldi\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Vivaldi History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Vivaldi\User Data\*\
+        FileMask: History*
+    -
+        Name: Vivaldi Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Vivaldi\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Vivaldi Secure Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Vivaldi\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Vivaldi Login Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Vivaldi\User Data\*\
+        FileMask: Login Data
+    -
+        Name: Vivaldi Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Vivaldi\User Data\*\Sessions\
+    -
+        Name: Yandex Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Yandex\YandexBrowser\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Yandex\YandexBrowser\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Yandex Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Yandex\YandexBrowser\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Yandex History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Yandex\YandexBrowser\User Data\*\
+        FileMask: History*
+    -
+        Name: Yandex Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Yandex\YandexBrowser\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Yandex Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Yandex\YandexBrowser\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Yandex\YandexBrowser\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Yandex Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Yandex\YandexBrowser\User Data\*\Sessions\
+    -
+        Name: Arc Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Arc Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\Network
+        FileMask: Cookies*
+    -
+        Name: Arc Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Arc History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\
+        FileMask: History*
+    -
+        Name: Arc Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Arc Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Arc SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\Sync Data
+        Recursive: true
+    -
+        Name: Arc Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\Sessions\
+    -
+        Name: CocCoc Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\CocCoc\Browser\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\CocCoc\Browser\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: CocCoc Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\CocCoc\Browser\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: CocCoc History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\CocCoc\Browser\User Data\*\
+        FileMask: History*
+    -
+        Name: CocCoc Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\CocCoc\Browser\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: CocCoc Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\CocCoc\Browser\User Data\*\
+        FileMask: Preferences
+    -
+        Name: CocCoc SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\CocCoc\Browser\User Data\*\Sync Data
+        Recursive: true
+    -
+        Name: CocCoc Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\CocCoc\Browser\User Data\*\Sessions\
+    -
+        Name: CocCoc Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\CocCoc\Browser\User Data\*\
+        FileMask: Current Session
+    -
+        Name: CocCoc Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\CocCoc\Browser\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: CocCoc Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\CocCoc\Browser\User Data\*\
+        FileMask: Last Session
+    -
+        Name: CocCoc Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\CocCoc\Browser\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: QQ Browser Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Tencent\QQBrowser\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Tencent\QQBrowser\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: QQ Browser Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Tencent\QQBrowser\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: QQ Browser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Tencent\QQBrowser\User Data\*\
+        FileMask: History*
+    -
+        Name: QQ Browser Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Tencent\QQBrowser\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: QQ Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Tencent\QQBrowser\User Data\*\
+        FileMask: Preferences
+    -
+        Name: QQ Browser SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Tencent\QQBrowser\User Data\*\Sync Data
+        Recursive: true
+    -
+        Name: QQ Browser Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Tencent\QQBrowser\User Data\*\Sessions\
+    -
+        Name: QQ Browser Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Tencent\QQBrowser\User Data\*\
+        FileMask: Current Session
+    -
+        Name: QQ Browser Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Tencent\QQBrowser\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: QQ Browser Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Tencent\QQBrowser\User Data\*\
+        FileMask: Last Session
+    -
+        Name: QQ Browser Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Tencent\QQBrowser\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: UCBrowser Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\UCBrowser\User Data*\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\UCBrowser\User Data*\*\
+        FileMask: Cookies*
+    -
+        Name: UCBrowser Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\UCBrowser\User Data*\*\
+        FileMask: Web Data*
+    -
+        Name: UCBrowser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\UCBrowser\User Data*\*\
+        FileMask: History*
+    -
+        Name: UCBrowser Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\UCBrowser\User Data*\*\
+        FileMask: Shortcuts*
+    -
+        Name: UCBrowser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\UCBrowser\User Data*\*\
+        FileMask: Preferences
+    -
+        Name: UCBrowser SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\UCBrowser\User Data*\*\Sync Data
+        Recursive: true
+    -
+        Name: UCBrowser Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\UCBrowser\User Data*\*\Sessions\
+    -
+        Name: UCBrowser Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\UCBrowser\User Data*\*\
+        FileMask: Current Session
+    -
+        Name: UCBrowser Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\UCBrowser\User Data*\*\
+        FileMask: Current Tabs
+    -
+        Name: UCBrowser Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\UCBrowser\User Data*\*\
+        FileMask: Last Session
+    -
+        Name: UCBrowser Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\UCBrowser\User Data*\*\
+        FileMask: Last Tabs
+    -
+        Name: WaveBrowser bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: WaveBrowser Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: WaveBrowser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\
+        FileMask: History*
+    -
+        Name: WaveBrowser Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: WaveBrowser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\
+        FileMask: Preferences
+    -
+        Name: WaveBrowser SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\Sync Data
+        FileMask: SyncData.sqlite3
+    -
+        Name: WaveBrowser Login Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\
+        FileMask: Login Data
+    -
+        Name: WaveBrowser Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\Sessions\
+    -
+        Name: WaveBrowser Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\
+        FileMask: Current Session
+    -
+        Name: WaveBrowser Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: WaveBrowser Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\
+        FileMask: Last Session
+    -
+        Name: WaveBrowser Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\WaveBrowser\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Prisma Access Browser bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Prisma Access Browser Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Prisma Access Browser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: History*
+    -
+        Name: Prisma Access Browser Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Prisma Access Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Prisma Access Browser Secure Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Prisma Access Browser SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Sync Data
+        FileMask: SyncData.sqlite3
+    -
+        Name: Prisma Access Browser Login Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Login Data
+    -
+        Name: Prisma Access Browser Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Sessions\
+    -
+        Name: Prisma Access Browser Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Prisma Access Browser Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Prisma Access Browser Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Last Session
+    -
+        Name: Prisma Access Browser Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Supermium Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Supermium Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Supermium History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\
+        FileMask: History*
+    -
+        Name: Supermium Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Supermium Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Supermium Secure Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: Supermium SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\Sync Data
+        Recursive: true
+    -
+        Name: Supermium Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\Sessions\
+    -
+        Name: Supermium Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Supermium Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Supermium Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\
+        FileMask: Last Session
+    -
+        Name: Supermium Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Supermium\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Browser Bookmarks
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Local\Packages\Microsoft.MicrosoftEdge_*\AC\MicrosoftEdge\User\Default\DataStore\Data\nouser1\120712-0049\DBStore\
+        FileMask: Spartan.edb
+    -
+        Name: Chrome Bookmarks XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Chrome Cookies XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Chrome Web Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Chrome History XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome\User Data\*\
+        FileMask: History*
+    -
+        Name: Chrome Shortcuts XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Chrome Preferences XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Chrome Login Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome\User Data\*\
+        FileMask: Login Data
+    -
+        Name: Chrome Current Session XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome\User Data\*\
+        FileMask: Current Session
+    -
+        Name: Chrome Current Tabs XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: Chrome Last Session XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome\User Data\*\
+        FileMask: Last Session
+    -
+        Name: Chrome Last Tabs XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Chrome Beta Bookmarks XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Beta\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Chrome Beta Cookies XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Beta\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Chrome Beta Web Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Beta\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Chrome Beta History XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Beta\User Data\*\
+        FileMask: History*
+    -
+        Name: Chrome Beta Shortcuts XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Beta\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Chrome Beta Preferences XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Beta\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Chrome Beta Login Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Beta\User Data\*\
+        FileMask: Login Data
+    -
+        Name: Chrome Dev Bookmarks XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Dev\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Chrome Dev Cookies XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Dev\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Chrome Dev Web Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Dev\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Chrome Dev History XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Dev\User Data\*\
+        FileMask: History*
+    -
+        Name: Chrome Dev Shortcuts XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Dev\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Chrome Dev Preferences XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Dev\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Chrome Dev Login Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome Dev\User Data\*\
+        FileMask: Login Data
+    -
+        Name: Chrome SxS Bookmarks XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome SxS\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Chrome SxS Cookies XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome SxS\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Chrome SxS Web Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome SxS\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Chrome SxS History XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome SxS\User Data\*\
+        FileMask: History*
+    -
+        Name: Chrome SxS Shortcuts XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome SxS\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Chrome SxS Preferences XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome SxS\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Chrome SxS Login Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Google\Chrome SxS\User Data\*\
+        FileMask: Login Data
+    -
+        Name: Chromium Bookmarks XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Chromium\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Chromium Cookies XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Chromium\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Chromium Web Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Chromium\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Chromium History XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Chromium\User Data\*\
+        FileMask: History*
+    -
+        Name: Chromium Shortcuts XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Chromium\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Chromium Preferences XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Chromium\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Chromium Login Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Chromium\User Data\*\
+        FileMask: Login Data
+    -
+        Name: Prisma Access Browser bookmarks XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Prisma Access Browser Cookies XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Prisma Access Browser Web Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Prisma Access Browser History XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: History*
+    -
+        Name: Prisma Access Browser Shortcuts XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Prisma Access Browser Preferences XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Prisma Access Browser Login Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: Login Data
+    -
+        Name: Supermium Bookmarks XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Supermium\User Data\*\
+        FileMask: Bookmarks*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Supermium\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: Supermium Web Data XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Supermium\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: Supermium History XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Supermium\User Data\*\
+        FileMask: History*
+    -
+        Name: Supermium Shortcuts XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Supermium\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: Supermium Preferences XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Supermium\User Data\*\
+        FileMask: Preferences
+    -
+        Name: Supermium Sessions Folder XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Supermium\User Data\*\Sessions\
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\360se6\User Data\*\
+        FileMask: Cookies*
+    -
+        Name: 360 Secure Browser Web Data
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\360se6\User Data\*\
+        FileMask: Web Data*
+    -
+        Name: 360 Secure Browser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\360se6\User Data\*\
+        FileMask: 360History*
+    -
+        Name: 360 Secure Browser Shortcuts
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\360se6\User Data\*\
+        FileMask: Shortcuts*
+    -
+        Name: 360 Secure Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\360se6\User Data\*\
+        FileMask: Preferences
+    -
+        Name: 360 Secure Browser Secure Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\360se6\User Data\*\
+        FileMask: Secure Preferences
+    -
+        Name: 360 Secure Browser SyncData Database
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\360se6\User Data\*\Sync Data
+        Recursive: true
+    -
+        Name: 360 Secure Browser Sessions Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\360se6\User Data\*\Sessions\
+    -
+        Name: 360 Secure Browser Current Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\360se6\User Data\*\
+        FileMask: Current Session
+    -
+        Name: 360 Secure Browser Current Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\360se6\User Data\*\
+        FileMask: Current Tabs
+    -
+        Name: 360 Secure Browser Last Session
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\360se6\User Data\*\
+        FileMask: Last Session
+    -
+        Name: 360 Secure Browser Last Tabs
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\360se6\User Data\*\
+        FileMask: Last Tabs
+    -
+        Name: Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Mozilla\Firefox\Profiles\*\
+        FileMask: cookies.sqlite*
+    -
+        Name: Extensions
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Mozilla\Firefox\Profiles\*\
+        FileMask: extensions.json
+    -
+        Name: Addons
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Mozilla\Firefox\Profiles\*\
+        FileMask: addons.sqlite*
+    -
+        Name: Form history
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Mozilla\Firefox\Profiles\*\
+        FileMask: formhistory.sqlite*
+    -
+        Name: Places
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Mozilla\Firefox\Profiles\*\
+        FileMask: places.sqlite*
+    -
+        Name: Downloads
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Mozilla\Firefox\Profiles\*\
+        FileMask: downloads.sqlite*
+    -
+        Name: Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Mozilla\Firefox\Profiles\*\
+        FileMask: prefs.js
+    -
+        Name: Browser Preferences
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Mozilla\Firefox\Profiles\*\
+        FileMask: signedinuser.json
+    -
+        Name: Password
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Mozilla\Firefox\Profiles\*\
+        FileMask: logins.json
+    -
+        Name: Sessionstore
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Mozilla\Firefox\Profiles\*\
+        FileMask: sessionstore*
+    -
+        Name: Sessionstore Folder
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Mozilla\Firefox\Profiles\*\sessionstore-backups
+        Recursive: true
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Microsoft\Windows\Cookies\
+        Recursive: true
+    -
+        Name: Cookies XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Mozilla\Firefox\Profiles\*\
+        FileMask: cookies.sqlite*
+    -
+        Name: Addons XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Mozilla\Firefox\Profiles\*\
+        FileMask: addons.sqlite*
+    -
+        Name: Form history XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Mozilla\Firefox\Profiles\*\
+        FileMask: formhistory.sqlite*
+    -
+        Name: Places XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Mozilla\Firefox\Profiles\*\
+        FileMask: places.sqlite*
+    -
+        Name: Downloads XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Mozilla\Firefox\Profiles\*\
+        FileMask: downloads.sqlite*
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Mozilla\Firefox\Profiles\*\
+        FileMask: history.dat
+    -
+        Name: Password XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Mozilla\Firefox\Profiles\*\
+        FileMask: logins.json
+    -
+        Name: Sessionstore XP
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Mozilla\Firefox\Profiles\*\
+        FileMask: sessionstore*
+    -
+        Name: Browser Cookies
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Cookies\
+        Recursive: true
+    -
+        Name: SYSTEM Chrome History
+        Category: Communications
+        Path: C:\Windows\system32\config\systemprofile\AppData\Local\Google\Chrome\User Data\*\
+        FileMask: History*
+    -
+        Name: SYSTEM Chrome Beta History
+        Category: Communications
+        Path: C:\Windows\system32\config\systemprofile\AppData\Local\Google\Chrome Beta\User Data\*\
+        FileMask: History*
+    -
+        Name: SYSTEM Chrome Dev History
+        Category: Communications
+        Path: C:\Windows\system32\config\systemprofile\AppData\Local\Google\Chrome Dev\User Data\*\
+        FileMask: History*
+    -
+        Name: SYSTEM Chrome SxS History
+        Category: Communications
+        Path: C:\Windows\system32\config\systemprofile\AppData\Local\Google\Chrome SxS\User Data\*\
+        FileMask: History*
+    -
+        Name: SYSTEM Chromium History
+        Category: Communications
+        Path: C:\Windows\system32\config\systemprofile\AppData\Local\Chromium\User Data\*\
+        FileMask: History*
+    -
+        Name: SYSTEM Chrome History
+        Category: Communications
+        Path: C:\Windows\system32\config\systemprofile\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\
+        FileMask: History*
+    -
+        Name: SYSTEM Supermium History
+        Category: Communications
+        Path: C:\Windows\system32\config\systemprofile\AppData\Local\Supermium\User Data\*\
+        FileMask: History*
+    -
+        Name: SYSTEM WaveBrowser History
+        Category: Communications
+        Path: C:\Windows\system32\config\systemprofile\AppData\Local\WaveBrowser\User Data\*\
+        FileMask: History*
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Opera Software\Opera Stable\
+        FileMask: History*
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Opera Software\Opera Stable\*\
+        FileMask: History*
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Microsoft\Windows\IEDownloadHistory\
+        FileMask: index.dat
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Opera\Opera\
+        FileMask: global_history.dat
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Opera\Opera\
+        FileMask: typed_history.xml
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Apple Computer\Safari\
+        FileMask: History.plist
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Users\%user%\AppData\Roaming\Apple Computer\Safari\
+        FileMask: Downloads.plist
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Opera\Opera\
+        FileMask: global_history.dat
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Opera\Opera\
+        FileMask: typed_history.xml
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Application Data\Apple Computer\Safari\
+        FileMask: History.plist
+    -
+        Name: Browser History
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\History\History.IE5\
+        Recursive: true
+        FileMask: index.dat
+    -
+        Name: Browser Sessions
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Microsoft\Internet Explorer\Recovery\
+        Recursive: true
+    -
+        Name: Browser Web Storage
+        Category: Communications
+        Path: C:\Users\%user%\AppData\LocalLow\Microsoft\Internet Explorer\DOMStore\
+        Recursive: true
+    -
+        Name: Browser Web Storage
+        Category: Communications
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Microsoft\Internet Explorer\DOMStore\
+        Recursive: true
+
+# Documentation
+# https://github.com/rbqbjyur/latro
+# The browser artefacts latro's collector.ps1 collects. The rest is in latro_Microsoft.tkape.
+# Run either, or both: kape.exe --tsource C: --tdest <folder> --target latro_Microsoft,latro_Browsers
+# Single lines instead of WebBrowsers.tkape: its targets, Internet Explorer's apart, also take payload (Favicons, Top Sites, IndexedDB, caches).
+#
+# The lines whose Path and FileMask are those of a KapeFiles target are copied from KapeFiles (https://github.com/EricZimmerman/KapeFiles, commit cd902ce), under this licence:
+#
+# MIT License
+#
+# Copyright (c) 2023 Eric Zimmerman
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.

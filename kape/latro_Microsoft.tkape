@@ -1,0 +1,380 @@
+# SPDX-License-Identifier: 0BSD AND MIT
+# Copyright (C) 2026 by outis
+Description: Microsoft artefacts in latro's scope
+Author: outis
+Version: 1.0
+Id: 1ab2bf39-8f4a-4aa9-b7b8-5afc7c428181
+RecreateDirectories: true
+Targets:
+    -
+        Name: ActiveDirectoryNTDS
+        Category: ActiveDirectory
+        Path: ActiveDirectoryNTDS.tkape
+    -
+        Name: BITS
+        Category: BITS
+        Path: BITS.tkape
+    -
+        Name: EventLogs
+        Category: EventLogs
+        Path: EventLogs.tkape
+    -
+        Name: EventTraceLogs
+        Category: EventTraceLogs
+        Path: EventTraceLogs.tkape
+    -
+        Name: EvidenceOfExecution
+        Category: EvidenceOfExecution
+        Path: EvidenceOfExecution.tkape
+    -
+        Name: ExchangeTransport
+        Category: Logs
+        Path: ExchangeTransport.tkape
+    -
+        Name: $J
+        Category: FileSystem
+        Path: $J.tkape
+    -
+        Name: $LogFile
+        Category: FileSystem
+        Path: $LogFile.tkape
+    -
+        Name: $MFT
+        Category: FileSystem
+        Path: $MFT.tkape
+    -
+        Name: $MFTMirr
+        Category: FileSystem
+        Path: $MFTMirr.tkape
+    -
+        Name: GroupPolicy
+        Category: GroupPolicy
+        Path: GroupPolicy.tkape
+    -
+        Name: IISLogFiles
+        Category: Logs
+        Path: IISLogFiles.tkape
+    -
+        Name: LNKFilesAndJumpLists
+        Category: LNKFiles
+        Path: LNKFilesAndJumpLists.tkape
+    -
+        Name: MSSQLErrorLog
+        Category: Logs
+        Path: MSSQLErrorLog.tkape
+    -
+        Name: NETCLRUsageLogs
+        Category: EvidenceOfExecution
+        Path: NETCLRUsageLogs.tkape
+    -
+        Name: PowerShellTranscripts
+        Category: PowerShellTranscripts
+        Path: PowerShellTranscripts.tkape
+    -
+        Name: RecycleBin_InfoFiles
+        Category: RecycleBin_InfoFiles
+        Path: RecycleBin_InfoFiles.tkape
+    -
+        Name: RegistryHives
+        Category: Registry
+        Path: RegistryHives.tkape
+    -
+        Name: RegistryHivesOther
+        Category: Registry
+        Path: RegistryHivesOther.tkape
+    -
+        Name: SCCMClientLogs
+        Category: Logs
+        Path: SCCMClientLogs.tkape
+    -
+        Name: ScheduledTasks
+        Category: ScheduledTasks
+        Path: ScheduledTasks.tkape
+    -
+        Name: SRUM
+        Category: Execution
+        Path: SRUM.tkape
+    -
+        Name: StartupFolders
+        Category: StartupFolders
+        Path: StartupFolders.tkape
+    -
+        Name: SUM
+        Category: Logs
+        Path: SUM.tkape
+    -
+        Name: USBDevicesLogs
+        Category: USBDevices
+        Path: USBDevicesLogs.tkape
+    -
+        Name: WinDefendDetectionHist
+        Category: Antivirus
+        Path: WinDefendDetectionHist.tkape
+    -
+        Name: WindowsFirewall
+        Category: WindowsFirewall
+        Path: WindowsFirewall.tkape
+    -
+        Name: WindowsIndexSearch
+        Category: FileKnowledge
+        Path: WindowsIndexSearch.tkape
+    -
+        Name: WindowsServerDNSAndDHCP
+        Category: Logs
+        Path: WindowsServerDNSAndDHCP.tkape
+    -
+        Name: WindowsTimeline
+        Category: EvidenceOfExecution
+        Path: WindowsTimeline.tkape
+    -
+        Name: Application Compatibility
+        Category: Application Compatibility
+        Path: C:\Windows\AppCompat\Programs\
+        FileMask: RecentFileCache.bcf.LOG*
+    -
+        Name: Application Compatibility
+        Category: Application Compatibility
+        Path: C:\Windows.old\Windows\AppCompat\Programs\
+        FileMask: RecentFileCache.bcf.LOG*
+    -
+        Name: Windows Defender Logs
+        Category: Antivirus
+        Path: C:\ProgramData\Microsoft\Windows Defender\Support\
+        Recursive: true
+    -
+        Name: Windows Defender Detections.log
+        Category: Antivirus
+        Path: C:\ProgramData\Microsoft\Windows Defender\Scans\History\Service\
+        FileMask: Detections.log
+    -
+        Name: Windows Defender Logs
+        Category: Antivirus
+        Path: C:\Windows\Temp\
+        FileMask: MpCmdRun.log
+    -
+        Name: Windows Defender Logs
+        Category: Antivirus
+        Path: C:\ProgramData\Microsoft\Microsoft AntiMalware\Support\
+        Recursive: true
+    -
+        Name: Windows Defender Logs
+        Category: Antivirus
+        Path: C:\Windows.old\Windows\Temp\
+        FileMask: MpCmdRun.log
+    -
+        Name: DNS Server Logs
+        Category: DNS Server Logs
+        Path: C:\Windows\System32\winevt\Logs\
+        FileMask: Microsoft-Windows-DNSServer%4Analytical.etl
+    -
+        Name: INF files
+        Category: INF files
+        Path: C:\Windows\INF\
+        FileMask: "*.inf"
+    -
+        Name: MSRT Log
+        Category: MSRT Log
+        Path: C:\Windows\debug\
+        FileMask: mrt.log
+    -
+        Name: Registry Hives (system)
+        Category: Registry Hives (system)
+        Path: C:\Windows\System32\AppLocker\
+        FileMask: AppCache.dat
+    -
+        Name: Registry Hives (system)
+        Category: Registry Hives (system)
+        Path: C:\Windows\System32\AppLocker\
+        FileMask: AppCache.dat.LOG*
+    -
+        Name: Restore Point Logs
+        Category: Restore Point Logs
+        Path: C:\System Volume Information\_restore*\RP*\
+        FileMask: rp.log
+    -
+        Name: Scheduled Tasks
+        Category: Scheduled Tasks
+        Path: C:\Windows\Tasks\
+        FileMask: SchedLgU.txt
+    -
+        Name: Shadow Copy Catalog
+        Category: Shadow Copy Catalog
+        Path: C:\System Volume Information\
+        FileMask: "{3808876b-c176-4e48-b7ae-04046e6cc752}"
+    -
+        Name: SQL Server Logs
+        Category: SQL Server Logs
+        Path: C:\Program Files (x86)\Microsoft SQL Server\*\MSSQL\LOG\
+        FileMask: ERRORLOG*
+    -
+        Name: .NET CLR Usage Logs
+        Category: .NET CLR Usage Logs
+        Path: C:\Windows.old\Windows\System32\config\systemprofile\AppData\Local\Microsoft\CLR_*\
+        Recursive: true
+        FileMask: "*.log"
+    -
+        Name: Credential Manager
+        Category: Credential Manager
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Vault\*\
+        FileMask: "*.vcrd"
+    -
+        Name: File History Catalogs
+        Category: File History Catalogs
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Windows\FileHistory\Configuration\
+        FileMask: Catalog*.edb
+    -
+        Name: OneDrive ETL Traces
+        Category: OneDrive ETL Traces
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Windows\SkyDrive\logs\
+        FileMask: "*.etl"
+    -
+        Name: OneDrive Metadata
+        Category: OneDrive Metadata
+        Path: C:\Users\%user%\AppData\Local\Microsoft\OneDrive\settings\
+        Recursive: true
+    -
+        Name: OneDrive Metadata
+        Category: OneDrive Metadata
+        Path: C:\Users\%user%\AppData\Local\Microsoft\OneDrive\logs\
+        Recursive: true
+        FileMask: "*.odl*"
+    -
+        Name: OneDrive Metadata
+        Category: OneDrive Metadata
+        Path: C:\Users\%user%\AppData\Local\Microsoft\OneDrive\logs\
+        Recursive: true
+        FileMask: "*.aodl"
+    -
+        Name: OneDrive Metadata
+        Category: OneDrive Metadata
+        Path: C:\Users\%user%\AppData\Local\Microsoft\OneDrive\logs\
+        Recursive: true
+        FileMask: "*.loggz"
+    -
+        Name: OneDrive Metadata
+        Category: OneDrive Metadata
+        Path: C:\Users\%user%\AppData\Local\Microsoft\OneDrive\logs\
+        Recursive: true
+        FileMask: "*.keystore"
+    -
+        Name: OneDrive Metadata
+        Category: OneDrive Metadata
+        Path: C:\Users\%user%\AppData\Local\Microsoft\OneDrive\logs\Personal\
+        FileMask: SyncDiagnostics.log
+    -
+        Name: OneDrive Metadata
+        Category: OneDrive Metadata
+        Path: C:\Users\%user%\AppData\Local\Microsoft\SkyDrive\logs\
+        Recursive: true
+    -
+        Name: OneDrive Metadata
+        Category: OneDrive Metadata
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Windows\OneDrive\logs\
+        Recursive: true
+    -
+        Name: OneDrive Metadata
+        Category: OneDrive Metadata
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Windows\SkyDrive\logs\
+        FileMask: SyncDiagnostics.log
+    -
+        Name: PowerShell Console Log Systemprofile
+        Category: PowerShellConsoleLog
+        Path: C:\Windows\System32\config\systemprofile\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\
+        FileMask: "*_history.txt"
+    -
+        Name: PowerShell Console Log WOW64 Systemprofile
+        Category: PowerShellConsoleLog
+        Path: C:\Windows\SysWOW64\config\systemprofile\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\
+        FileMask: "*_history.txt"
+    -
+        Name: PowerShell Console Log
+        Category: PowerShellConsoleLog
+        Path: C:\Users\%user%\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\
+        FileMask: "*_history.txt"
+    -
+        Name: PowerShell Transcripts
+        Category: PowerShell Transcripts
+        Path: C:\Users\%user%\OneDrive*\Documents\
+        FileMask: PowerShell_transcript.*.txt
+    -
+        Name: PowerShell Transcripts
+        Category: PowerShell Transcripts
+        Path: C:\Users\%user%\OneDrive*\Documents\20*\
+        FileMask: PowerShell_transcript.*.txt
+    -
+        Name: Registry Hives (user)
+        Category: Registry Hives (user)
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Microsoft\Windows\
+        FileMask: UsrClass.dat
+    -
+        Name: Registry Hives (user)
+        Category: Registry Hives (user)
+        Path: C:\Documents and Settings\%user%\Local Settings\Application Data\Microsoft\Windows\
+        FileMask: UsrClass.dat.LOG*
+    -
+        Name: Teams Logs
+        Category: Teams Logs
+        Path: C:\Users\%user%\AppData\Local\Packages\MSTeams_8wekyb3d8bbwe\LocalCache\Microsoft\MSTeams\Logs\
+    -
+        Name: Microsoft Teams Logs (Windows 11)
+        Category: Apps
+        Path: C:\Users\%User%\AppData\Local\Packages\MicrosoftTeams_8wekyb3d8bbwe\LocalCache\Microsoft\MSTeams\Logs
+    -
+        Name: Teams Logs
+        Category: Teams Logs
+        Path: C:\Users\%user%\AppData\Roaming\Microsoft\Teams\
+        FileMask: logs.txt
+    -
+        Name: Teams Logs
+        Category: Teams Logs
+        Path: C:\Users\%user%\AppData\Roaming\Microsoft\Teams\
+        FileMask: old_logs_*.txt
+    -
+        Name: Thumbcache
+        Category: Thumbcache
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Windows\Explorer\
+        FileMask: thumbcache_idx.db
+    -
+        Name: WER
+        Category: WER
+        Path: C:\ProgramData\Microsoft\Windows\WER\
+        Recursive: true
+        FileMask: "*.wer"
+    -
+        Name: WER
+        Category: WER
+        Path: C:\Users\%user%\AppData\Local\Microsoft\Windows\WER\
+        Recursive: true
+        FileMask: "*.wer"
+
+# Documentation
+# https://github.com/rbqbjyur/latro
+# The artefacts latro's collector.ps1 collects, browsers apart: those are in latro_Browsers.tkape.
+# Run either, or both: kape.exe --tsource C: --tdest <folder> --target latro_Microsoft,latro_Browsers
+# KAPE reads one drive per run: for the NTFS metafiles, the Recycle Bin and the shadow copy catalogue of another drive, run it on that drive too.
+# Not collected: PowerShell transcripts in a folder named by policy (OutputDirectory under HKLM\SOFTWARE\Policies\Microsoft\Windows\PowerShell\Transcription and ...\PowerShellCore\Transcription). A target can't read the registry.
+# A KapeFiles target is referenced where it brings in the artefact and no payload. These take payload, so single lines stand in for them: OneDrive_Metadata, MicrosoftTeams, PowerShellConsole, ThumbCache, WER, WindowsDefender.
+#
+# The lines whose Path and FileMask are those of a KapeFiles target are copied from KapeFiles (https://github.com/EricZimmerman/KapeFiles, commit cd902ce), under this licence:
+#
+# MIT License
+#
+# Copyright (c) 2023 Eric Zimmerman
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
