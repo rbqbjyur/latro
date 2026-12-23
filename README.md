@@ -44,6 +44,7 @@ A run in a Live Response session (Windows 11 Enterprise 24H2, as SYSTEM).
 - [Install](#install)
 - [Usage](#usage)
 - [KAPE targets](#kape-targets)
+- [Velociraptor artefact](#velociraptor-artefact)
 - [What it collects](#what-it-collects)
 - [What it can't collect](#what-it-cant-collect)
 - [How it works](#how-it-works)
@@ -203,6 +204,47 @@ kape.exe --tsource C: --tdest <folder> --target latro_Microsoft,latro_Browsers -
   the NTFS metafiles, on every local drive: run KAPE once per drive for those.
 - PowerShell transcripts in a folder set by policy are not collected: a target
   can't read the registry.
+
+## Velociraptor artefact
+
+[`Windows.Triage.Latro`](velociraptor/Windows.Triage.Latro.yaml) collects the
+files of the two [KAPE targets](#kape-targets) with Velociraptor, on a client
+or in an offline collector. It is a shorter fork of Velocidex's
+[`Windows.Triage.Targets`](https://triage.velocidex.com/docs/windows.triage.targets/),
+whose list of targets is fixed when it is built.
+
+Add the file to the server's artefacts, or run it from the command line:
+
+```
+velociraptor.exe --definitions <folder of the .yaml> artifacts collect Windows.Triage.Latro --output <full path of the zip>
+```
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `Targets` | `["latro_Microsoft"]` | add `latro_Browsers` for the browser rows |
+| `Devices` | `[]` | every ready local drive, fixed and removable, network drives left out; or the drives named, e.g. `["C:"]` |
+| `VSS_MAX_AGE_DAYS` | `0` | above 0, volume shadow copies up to that many days old are searched too, those of every volume whichever drives are named |
+| `UPLOAD_IS_RESUMABLE` | `Y` | an upload from a client resumes if the flow times out or fails |
+| `WORKERS` | `5` | files uploaded at once |
+
+- Every file found is collected, signed executables included. The original's
+  collection policy, size limits, path exclusions and slow-rule filter are
+  gone, and so are its signature checks, with `DISABLE_DANGEROUS_API_CALLS`.
+- In the original, `Devices` is `["C:"]` by default and an empty list searches
+  nothing.
+- Every path is looked for on every drive, so a second Windows installation is
+  collected too. The script looks only for the Recycle Bin, the shadow copy
+  catalogue and the NTFS metafiles beyond the system drive.
+- Velociraptor stores a sparse file without its empty ranges and lists them in
+  an `.idx` file beside it. In an offline collector's zip that includes hives
+  and databases read while Windows had them open: rebuild them from the `.idx`
+  before another tool parses them. `StoredSize` and `StoredSha256` in `Uploads`
+  are of the stored bytes; the original calls that hash `SourceFileSha256`.
+- The NTFS metafiles are read from the live volume only, also when shadow
+  copies are searched.
+- Empty files are listed in `All_Matches_Metadata` and not uploaded.
+- What the KAPE targets take beyond the script, or leave out, applies here too.
+  Checked with Velociraptor 0.77.6.
 
 ## What it collects
 
@@ -548,7 +590,9 @@ welcome.
   (its fields are documented above the table) and a row in this README's
   table; a legacy form of an existing artefact is another path pattern in its
   row, after the current one. The same path goes into its [KAPE
-  target](#kape-targets), unless a KapeFiles target it references has it.
+  target](#kape-targets), unless a KapeFiles target it references has it. The
+  paths in the [Velociraptor artefact](#velociraptor-artefact) are generated
+  from the two targets.
 - **Conventions:** Windows PowerShell 5.1 and Microsoft's in-box modules
   only, nothing installed first; no child processes, and `Add-Type` only to
   load .NET's `System.IO.Compression` assemblies; PSScriptAnalyzer-clean;
@@ -563,6 +607,11 @@ welcome.
 Use it for anything, with no attribution required; provided as is, with no
 warranty.
 
-The [KAPE targets](kape) also contain lines copied from
+The [KAPE targets](kape) and the [Velociraptor artefact](velociraptor) also
+contain lines copied from
 [KapeFiles](https://github.com/EricZimmerman/KapeFiles), which are under the
-MIT licence, Copyright (c) 2023 Eric Zimmerman; its text is in each file.
+MIT licence, Copyright (c) 2023 Eric Zimmerman. The artefact's VQL is adapted
+from the [Velociraptor Triage
+Collector](https://github.com/Velocidex/velociraptor-triage-collector), under
+the MIT licence, Copyright (c) 2025 Mike Cohen, Rapid7. The licence's text is
+in each file.
