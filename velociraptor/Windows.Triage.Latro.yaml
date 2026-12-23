@@ -1,0 +1,820 @@
+# SPDX-License-Identifier: 0BSD AND MIT
+# Copyright (C) 2026 by outis
+name: Windows.Triage.Latro
+author: outis
+description: |
+  Collects the files latro's collector.ps1 collects: Microsoft's artefacts
+  (latro_Microsoft, the default) and, if chosen, the browsers'
+  (latro_Browsers). https://github.com/rbqbjyur/latro
+
+  A shorter fork of Windows.Triage.Targets (https://triage.velocidex.com/),
+  made from latro's two KAPE targets. Every file found is collected, signed
+  executables included: there is no collection policy, size limit or path
+  exclusion, and no glob is dropped as slow. Empty files are listed in
+  All_Matches_Metadata and not uploaded.
+
+  Not collected: PowerShell transcripts in a folder named by policy.
+
+reference:
+  - https://github.com/rbqbjyur/latro
+  - https://github.com/Velocidex/velociraptor-triage-collector
+  - https://github.com/EricZimmerman/KapeFiles
+
+parameters:
+  - name: Targets
+    type: multichoice
+    default: '["latro_Microsoft"]'
+    choices:
+      - latro_Microsoft
+      - latro_Browsers
+
+  - name: Devices
+    type: json_array
+    default: '[]'
+    description: |
+      The drives to search, e.g. ["C:", "D:"]. Empty: every ready local drive,
+      fixed and removable, network drives left out.
+
+  - name: VSS_MAX_AGE_DAYS
+    type: int
+    default: 0
+    description: |
+      Above 0, volume shadow copies up to this many days old are searched too,
+      those of every volume whichever drives are named, which is slower. The
+      NTFS metafiles are read from the live volume only.
+
+  - name: UPLOAD_IS_RESUMABLE
+    type: bool
+    default: Y
+    description: |
+      Uploads from a client resume if the flow times out or fails. No effect
+      in an offline collector.
+
+  - name: WORKERS
+    type: int
+    default: 5
+    description: How many files are uploaded at once.
+
+export: |
+  LET VQL_MATERIALIZE_ROW_LIMIT <= 10
+  LET NTFS_CACHE_TIME <= 100000
+  LET NTFS_DISABLE_FULL_PATH_RESOLUTION <= TRUE
+
+  // One row for each path of the two KAPE targets. Rule: the KAPE target the
+  // path is from, and its name there.
+  // Begin globs (from kape/*.tkape and KapeFiles cd902ce)
+  LET GlobTable <= '''
+  "Target","Rule","Glob"
+  "latro_Microsoft","latro_Microsoft/Application Compatibility","Windows\AppCompat\Programs\RecentFileCache.bcf.LOG*"
+  "latro_Microsoft","latro_Microsoft/Application Compatibility","Windows.old\Windows\AppCompat\Programs\RecentFileCache.bcf.LOG*"
+  "latro_Microsoft","latro_Microsoft/Windows Defender Logs","ProgramData\Microsoft\Windows Defender\Support\**"
+  "latro_Microsoft","latro_Microsoft/Windows Defender Detections.log","ProgramData\Microsoft\Windows Defender\Scans\History\Service\Detections.log"
+  "latro_Microsoft","latro_Microsoft/Windows Defender Logs","Windows\Temp\MpCmdRun.log"
+  "latro_Microsoft","latro_Microsoft/Windows Defender Logs","ProgramData\Microsoft\Microsoft AntiMalware\Support\**"
+  "latro_Microsoft","latro_Microsoft/Windows Defender Logs","Windows.old\Windows\Temp\MpCmdRun.log"
+  "latro_Microsoft","latro_Microsoft/DNS Server Logs","Windows\System32\winevt\Logs\Microsoft-Windows-DNSServer%4Analytical.etl"
+  "latro_Microsoft","latro_Microsoft/INF files","Windows\INF\*.inf"
+  "latro_Microsoft","latro_Microsoft/MSRT Log","Windows\debug\mrt.log"
+  "latro_Microsoft","latro_Microsoft/Registry Hives (system)","Windows\System32\AppLocker\AppCache.dat"
+  "latro_Microsoft","latro_Microsoft/Registry Hives (system)","Windows\System32\AppLocker\AppCache.dat.LOG*"
+  "latro_Microsoft","latro_Microsoft/Restore Point Logs","System Volume Information\_restore*\RP*\rp.log"
+  "latro_Microsoft","latro_Microsoft/Scheduled Tasks","Windows\Tasks\SchedLgU.txt"
+  "latro_Microsoft","latro_Microsoft/Shadow Copy Catalog","System Volume Information\?3808876b-c176-4e48-b7ae-04046e6cc752?"
+  "latro_Microsoft","latro_Microsoft/SQL Server Logs","Program Files (x86)\Microsoft SQL Server\*\MSSQL\LOG\ERRORLOG*"
+  "latro_Microsoft","latro_Microsoft/.NET CLR Usage Logs","Windows.old\Windows\System32\config\systemprofile\AppData\Local\Microsoft\CLR_*\**\*.log"
+  "latro_Microsoft","latro_Microsoft/Credential Manager","Users\*\AppData\Local\Microsoft\Vault\*\*.vcrd"
+  "latro_Microsoft","latro_Microsoft/File History Catalogs","Users\*\AppData\Local\Microsoft\Windows\FileHistory\Configuration\Catalog*.edb"
+  "latro_Microsoft","latro_Microsoft/OneDrive ETL Traces","Users\*\AppData\Local\Microsoft\Windows\SkyDrive\logs\*.etl"
+  "latro_Microsoft","latro_Microsoft/OneDrive Metadata","Users\*\AppData\Local\Microsoft\OneDrive\settings\**"
+  "latro_Microsoft","latro_Microsoft/OneDrive Metadata","Users\*\AppData\Local\Microsoft\OneDrive\logs\**\*.odl*"
+  "latro_Microsoft","latro_Microsoft/OneDrive Metadata","Users\*\AppData\Local\Microsoft\OneDrive\logs\**\*.aodl"
+  "latro_Microsoft","latro_Microsoft/OneDrive Metadata","Users\*\AppData\Local\Microsoft\OneDrive\logs\**\*.loggz"
+  "latro_Microsoft","latro_Microsoft/OneDrive Metadata","Users\*\AppData\Local\Microsoft\OneDrive\logs\**\*.keystore"
+  "latro_Microsoft","latro_Microsoft/OneDrive Metadata","Users\*\AppData\Local\Microsoft\OneDrive\logs\Personal\SyncDiagnostics.log"
+  "latro_Microsoft","latro_Microsoft/OneDrive Metadata","Users\*\AppData\Local\Microsoft\SkyDrive\logs\**"
+  "latro_Microsoft","latro_Microsoft/OneDrive Metadata","Users\*\AppData\Local\Microsoft\Windows\OneDrive\logs\**"
+  "latro_Microsoft","latro_Microsoft/OneDrive Metadata","Users\*\AppData\Local\Microsoft\Windows\SkyDrive\logs\SyncDiagnostics.log"
+  "latro_Microsoft","latro_Microsoft/PowerShell Console Log Systemprofile","Windows\System32\config\systemprofile\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\*_history.txt"
+  "latro_Microsoft","latro_Microsoft/PowerShell Console Log WOW64 Systemprofile","Windows\SysWOW64\config\systemprofile\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\*_history.txt"
+  "latro_Microsoft","latro_Microsoft/PowerShell Console Log","Users\*\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\*_history.txt"
+  "latro_Microsoft","latro_Microsoft/PowerShell Transcripts","Users\*\OneDrive*\Documents\PowerShell_transcript.*.txt"
+  "latro_Microsoft","latro_Microsoft/PowerShell Transcripts","Users\*\OneDrive*\Documents\20*\PowerShell_transcript.*.txt"
+  "latro_Microsoft","latro_Microsoft/Registry Hives (user)","Documents and Settings\*\Local Settings\Application Data\Microsoft\Windows\UsrClass.dat"
+  "latro_Microsoft","latro_Microsoft/Registry Hives (user)","Documents and Settings\*\Local Settings\Application Data\Microsoft\Windows\UsrClass.dat.LOG*"
+  "latro_Microsoft","latro_Microsoft/Teams Logs","Users\*\AppData\Local\Packages\MSTeams_8wekyb3d8bbwe\LocalCache\Microsoft\MSTeams\Logs\*"
+  "latro_Microsoft","latro_Microsoft/Microsoft Teams Logs (Windows 11)","Users\*\AppData\Local\Packages\MicrosoftTeams_8wekyb3d8bbwe\LocalCache\Microsoft\MSTeams\Logs\*"
+  "latro_Microsoft","latro_Microsoft/Teams Logs","Users\*\AppData\Roaming\Microsoft\Teams\logs.txt"
+  "latro_Microsoft","latro_Microsoft/Teams Logs","Users\*\AppData\Roaming\Microsoft\Teams\old_logs_*.txt"
+  "latro_Microsoft","latro_Microsoft/Thumbcache","Users\*\AppData\Local\Microsoft\Windows\Explorer\thumbcache_idx.db"
+  "latro_Microsoft","latro_Microsoft/WER","ProgramData\Microsoft\Windows\WER\**\*.wer"
+  "latro_Microsoft","latro_Microsoft/WER","Users\*\AppData\Local\Microsoft\Windows\WER\**\*.wer"
+  "latro_Microsoft","ActiveDirectoryNTDS/NTDS","Windows\NTDS\**"
+  "latro_Microsoft","BITS/BITS files","ProgramData\Microsoft\Network\Downloader\**"
+  "latro_Microsoft","EventLogs/Event logs XP","Windows\System32\config\*.evt"
+  "latro_Microsoft","EventLogs/Event logs Win7+","Windows\System32\winevt\logs\*.evtx"
+  "latro_Microsoft","EventLogs/Event logs Win7+","Windows.old\Windows\System32\winevt\logs\*.evtx"
+  "latro_Microsoft","EventTraceLogs/WDI Trace Logs 1","Windows\System32\WDI\LogFiles\*.etl*"
+  "latro_Microsoft","EventTraceLogs/WDI Trace Logs 1","Windows.old\Windows\System32\WDI\LogFiles\*.etl*"
+  "latro_Microsoft","EventTraceLogs/WDI Trace Logs 2","Windows\System32\WDI\?*?\**"
+  "latro_Microsoft","EventTraceLogs/WDI Trace Logs 2","Windows.old\Windows\System32\WDI\?*?\**"
+  "latro_Microsoft","EventTraceLogs/WMI Trace Logs","Windows\System32\LogFiles\WMI\**"
+  "latro_Microsoft","EventTraceLogs/WMI Trace Logs","Windows.old\Windows\System32\LogFiles\WMI\**"
+  "latro_Microsoft","EventTraceLogs/SleepStudy Trace Logs","Windows\System32\SleepStudy\**"
+  "latro_Microsoft","EventTraceLogs/SleepStudy Trace Logs","Windows.old\Windows\System32\SleepStudy\**"
+  "latro_Microsoft","EventTraceLogs/Energy-NTKL Trace Logs","ProgramData\Microsoft\Windows\PowerEfficiency Diagnostics\energy-ntkl.etl"
+  "latro_Microsoft","EventTraceLogs/Delivery Optimization Trace Logs","Windows\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Logs\*.etl*"
+  "latro_Microsoft","ExchangeTransport/Exchange TransportRoles log files","Program Files\Microsoft\Exchange Server\*\TransportRoles\Logs\**\*.log"
+  "latro_Microsoft","$J/$J","$Extend\$UsnJrnl:$J"
+  "latro_Microsoft","$J/$Max","$Extend\$UsnJrnl:$Max"
+  "latro_Microsoft","$J/$J","$Extend\$J"
+  "latro_Microsoft","$J/$Max","$Extend\$Max"
+  "latro_Microsoft","$LogFile/$LogFile","$LogFile"
+  "latro_Microsoft","$MFT/$MFT","$MFT"
+  "latro_Microsoft","$MFTMirr/$MFTMirr","$MFTMirr"
+  "latro_Microsoft","GroupPolicy/Group Policy Files","Windows\System32\grouppolicy\**"
+  "latro_Microsoft","GroupPolicy/Computer Group Policy files","ProgramData\Microsoft\Group Policy\History\**"
+  "latro_Microsoft","GroupPolicy/User Group Policy files","Users\*\AppData\Local\Microsoft\Group Policy\History\**"
+  "latro_Microsoft","GroupPolicy/Local Group Policy INI Files","Windows.old\Windows\System32\grouppolicy\*.ini"
+  "latro_Microsoft","GroupPolicy/Local Group Policy Files - Registry Policy Files","Windows\System32\grouppolicy\*.pol"
+  "latro_Microsoft","GroupPolicy/Local Group Policy Files - Registry Policy Files","Windows.old\Windows\System32\grouppolicy\*.pol"
+  "latro_Microsoft","GroupPolicy/Local Group Policy Files - Startup/Shutdown Scripts","Windows\System32\grouppolicy\*\Scripts\**"
+  "latro_Microsoft","GroupPolicy/Local Group Policy Files - Startup/Shutdown Scripts","Windows.old\Windows\System32\grouppolicy\*\Scripts\**"
+  "latro_Microsoft","IISLogFiles/IIS log files","Windows\System32\LogFiles\W3SVC*\*.log"
+  "latro_Microsoft","IISLogFiles/IIS log files","Windows.old\Windows\System32\LogFiles\W3SVC*\*.log"
+  "latro_Microsoft","IISLogFiles/IIS log files","inetpub\logs\LogFiles\*.log"
+  "latro_Microsoft","IISLogFiles/IIS log files","inetpub\logs\LogFiles\W3SVC*\*.log"
+  "latro_Microsoft","IISLogFiles/IIS log files","Resources\Directory\*\LogFiles\Web\W3SVC*\*.log"
+  "latro_Microsoft","IISLogFiles/IIS log files","Windows\system32\LogFiles\HTTPERR\*.log"
+  "latro_Microsoft","IISLogFiles/IIS log files","inetpub\logs\LogFiles\FTPSVC*\*.log"
+  "latro_Microsoft","IISLogFiles/IIS log files","inetpub\logs\LogFiles\*\**\*.log"
+  "latro_Microsoft","LNKFilesAndJumpLists/LNK Files from Recent","Users\*\AppData\Roaming\Microsoft\Windows\Recent\**"
+  "latro_Microsoft","LNKFilesAndJumpLists/LNK Files from Microsoft Office Recent","Users\*\AppData\Roaming\Microsoft\Office\Recent\**"
+  "latro_Microsoft","LNKFilesAndJumpLists/Start Menu LNK Files","Users\*\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\*.LNK"
+  "latro_Microsoft","LNKFilesAndJumpLists/LNK Files from Recent (XP)","Documents and Settings\*\Recent\**"
+  "latro_Microsoft","LNKFilesAndJumpLists/Desktop LNK Files XP","Documents and Settings\*\Desktop\*.LNK"
+  "latro_Microsoft","LNKFilesAndJumpLists/Desktop LNK Files","Users\*\Desktop\*.LNK"
+  "latro_Microsoft","LNKFilesAndJumpLists/Restore point LNK Files XP","System Volume Information\_restore*\RP*\*.LNK"
+  "latro_Microsoft","LNKFilesAndJumpLists/LNK Files from C:\ProgramData","ProgramData\Microsoft\Windows\Start Menu\Programs\*.LNK"
+  "latro_Microsoft","MSSQLErrorLog/MS SQL Errorlog","Program Files\Microsoft SQL Server\*\MSSQL\LOG\ERRORLOG"
+  "latro_Microsoft","MSSQLErrorLog/MS SQL Errorlogs","Program Files\Microsoft SQL Server\*\MSSQL\LOG\ERRORLOG.*"
+  "latro_Microsoft","NETCLRUsageLogs/.NET CLR UsageLogs (user-scoped)","Users\*\AppData\Local\Microsoft\CLR_*\**\*.log"
+  "latro_Microsoft","NETCLRUsageLogs/.NET CLR UsageLogs (system-scoped)","Windows*\System32\config\systemprofile\AppData\Local\Microsoft\CLR_*\**\*.log"
+  "latro_Microsoft","PowerShellTranscripts/PowerShell Transcripts - Default Location","Users\*\Documents\PowerShell_transcript.*.txt"
+  "latro_Microsoft","PowerShellTranscripts/PowerShell Transcripts - Observed Location","Users\*\Documents\20*\PowerShell_transcript.*.txt"
+  "latro_Microsoft","PowerShellTranscripts/PowerShell Transcripts - Observed Location","Windows\SysWOW64\*\PowerShell_transcript.*.txt"
+  "latro_Microsoft","PowerShellTranscripts/PowerShell Transcripts - Observed Location","Program Files\Amazon\Ec2ConfigService\Scripts\*\PowerShell_transcript.*.txt"
+  "latro_Microsoft","PowerShellTranscripts/PowerShell Transcripts - Observed Location","Windows\System32\*\PowerShell_transcript.*.txt"
+  "latro_Microsoft","PowerShellTranscripts/PowerShell Transcripts - Observed Location","PSTranscript\20*\PowerShell_transcript.*.txt"
+  "latro_Microsoft","RecycleBin_InfoFiles/Recycle Bin - Windows Vista+","$Recycle.Bin\**\$I*"
+  "latro_Microsoft","RecycleBin_InfoFiles/RECYCLER - WinXP","RECYCLE*\**\INFO2"
+  "latro_Microsoft","RegistryHivesOther/BBI registry hive","Windows\System32\config\BBI"
+  "latro_Microsoft","RegistryHivesOther/BBI registry hive","Windows.old\Windows\System32\config\BBI"
+  "latro_Microsoft","RegistryHivesOther/BBI registry transaction files","Windows\System32\config\BBI.LOG*"
+  "latro_Microsoft","RegistryHivesOther/BBI registry transaction files","Windows.old\System32\config\BBI.LOG*"
+  "latro_Microsoft","RegistryHivesOther/BCD-Template registry hive","Windows\System32\config\BCD-Template"
+  "latro_Microsoft","RegistryHivesOther/BCD-Template registry hive","Windows.old\Windows\System32\config\BCD-Template"
+  "latro_Microsoft","RegistryHivesOther/BCD-Template registry transaction files","Windows\System32\config\BCD-Template.LOG*"
+  "latro_Microsoft","RegistryHivesOther/BCD-Template registry transaction files","Windows.old\System32\config\BCD-Template.LOG*"
+  "latro_Microsoft","RegistryHivesOther/COMPONENTS registry hive","Windows\System32\config\COMPONENTS"
+  "latro_Microsoft","RegistryHivesOther/COMPONENTS registry hive","Windows.old\Windows\System32\config\COMPONENTS"
+  "latro_Microsoft","RegistryHivesOther/COMPONENTS registry transaction files","Windows\System32\config\COMPONENTS.LOG*"
+  "latro_Microsoft","RegistryHivesOther/COMPONENTS registry transaction files","Windows.old\System32\config\COMPONENTS.LOG*"
+  "latro_Microsoft","RegistryHivesOther/DRIVERS registry hive","Windows\System32\config\DRIVERS"
+  "latro_Microsoft","RegistryHivesOther/DRIVERS registry hive","Windows.old\Windows\System32\config\DRIVERS"
+  "latro_Microsoft","RegistryHivesOther/DRIVERS registry transaction files","Windows\System32\config\DRIVERS.LOG*"
+  "latro_Microsoft","RegistryHivesOther/DRIVERS registry transaction files","Windows.old\System32\config\DRIVERS.LOG*"
+  "latro_Microsoft","RegistryHivesOther/ELAM registry hive","Windows\System32\config\ELAM"
+  "latro_Microsoft","RegistryHivesOther/ELAM registry hive","Windows.old\Windows\System32\config\ELAM"
+  "latro_Microsoft","RegistryHivesOther/ELAM registry transaction files","Windows\System32\config\ELAM.LOG*"
+  "latro_Microsoft","RegistryHivesOther/ELAM registry transaction files","Windows.old\System32\config\ELAM.LOG*"
+  "latro_Microsoft","RegistryHivesOther/userdiff registry hive","Windows\System32\config\userdiff"
+  "latro_Microsoft","RegistryHivesOther/userdiff registry hive","Windows.old\Windows\System32\config\userdiff"
+  "latro_Microsoft","RegistryHivesOther/userdiff registry transaction files","Windows\System32\config\userdiff.LOG*"
+  "latro_Microsoft","RegistryHivesOther/userdiff registry transaction files","Windows.old\System32\config\userdiff.LOG*"
+  "latro_Microsoft","RegistryHivesOther/VSMIDK registry hive","Windows\System32\config\VSMIDK"
+  "latro_Microsoft","RegistryHivesOther/VSMIDK registry hive","Windows.old\Windows\System32\config\VSMIDK"
+  "latro_Microsoft","RegistryHivesOther/VSMIDK registry transaction files","Windows\System32\config\VSMIDK.LOG*"
+  "latro_Microsoft","RegistryHivesOther/VSMIDK registry transaction files","Windows.old\System32\config\VSMIDK.LOG*"
+  "latro_Microsoft","SCCMClientLogs/SCCM Client Log Files","Windows\CCM\Logs\*"
+  "latro_Microsoft","ScheduledTasks/at .job","Windows\Tasks\*.job"
+  "latro_Microsoft","ScheduledTasks/at .job","Windows.old\Windows\Tasks\*.job"
+  "latro_Microsoft","ScheduledTasks/at SchedLgU.txt","Windows\SchedLgU.txt"
+  "latro_Microsoft","ScheduledTasks/at SchedLgU.txt","Windows.old\Windows\SchedLgU.txt"
+  "latro_Microsoft","ScheduledTasks/XML","Windows\System32\Tasks\**"
+  "latro_Microsoft","ScheduledTasks/XML","Windows\syswow64\Tasks\**"
+  "latro_Microsoft","ScheduledTasks/XML","Windows.old\Windows\System32\Tasks\**"
+  "latro_Microsoft","ScheduledTasks/PowerShell Scheduled_Jobs","Users\*\AppData\Local\Microsoft\Windows\PowerShell\ScheduledJobs\**"
+  "latro_Microsoft","ScheduledTasks/PowerShell Scheduled_Jobs Output","Users\*\AppData\Local\Microsoft\Windows\PowerShell\ScheduledJobs\*\Output\*\**"
+  "latro_Microsoft","ScheduledTasks/PowerShell Scheduled_Jobs Systemprofile","Windows\System32\config\systemprofile\AppData\Local\Microsoft\Windows\PowerShell\ScheduledJobs\**"
+  "latro_Microsoft","ScheduledTasks/PowerShell Scheduled_Jobs Output Systemprofile","Windows\System32\config\systemprofile\AppData\Local\Microsoft\Windows\PowerShell\ScheduledJobs\*\Output\*\**"
+  "latro_Microsoft","ScheduledTasks/PowerShell Scheduled_Jobs WOW64 Systemprofile","Windows\SysWOW64\config\systemprofile\AppData\Local\Microsoft\Windows\PowerShell\ScheduledJobs\**"
+  "latro_Microsoft","ScheduledTasks/PowerShell Scheduled_Jobs Output WOW64 Systemprofile","Windows\SysWOW64\config\systemprofile\AppData\Local\Microsoft\Windows\PowerShell\ScheduledJobs\*\Output\*\**"
+  "latro_Microsoft","SRUM/SRUM","Windows\System32\SRU\**"
+  "latro_Microsoft","SRUM/SRUM","Windows.old\Windows\System32\SRU\**"
+  "latro_Microsoft","SRUM/SOFTWARE registry hive","Windows\System32\config\SOFTWARE"
+  "latro_Microsoft","SRUM/SOFTWARE registry hive","Windows.old\Windows\System32\config\SOFTWARE"
+  "latro_Microsoft","SRUM/SOFTWARE registry transaction files","Windows\System32\config\SOFTWARE.LOG*"
+  "latro_Microsoft","SRUM/SOFTWARE registry transaction files","Windows.old\Windows\System32\config\SOFTWARE.LOG*"
+  "latro_Microsoft","StartupFolders/User startup folders","Users\*\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\*"
+  "latro_Microsoft","StartupFolders/System-wide startup folder","ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp\*"
+  "latro_Microsoft","SUM/SUM Database (.mdb files)","Windows\System32\LogFiles\SUM\**"
+  "latro_Microsoft","USBDevicesLogs/Setupapi.log XP","Windows\setupapi.log"
+  "latro_Microsoft","USBDevicesLogs/Setupapi.log Win7+","Windows\inf\setupapi.*.log"
+  "latro_Microsoft","USBDevicesLogs/Setupapi.log Win7+","Windows.old\Windows\inf\setupapi.*.log"
+  "latro_Microsoft","WinDefendDetectionHist/DetectionHistory","ProgramData\Microsoft\Windows Defender\Scans\History\Service\DetectionHistory\*\**"
+  "latro_Microsoft","WindowsFirewall/Windows Firewall Logs","Windows\System32\LogFiles\Firewall\pfirewall.*"
+  "latro_Microsoft","WindowsFirewall/Windows Firewall Logs","Windows.old\Windows\System32\LogFiles\Firewall\pfirewall.*"
+  "latro_Microsoft","WindowsIndexSearch/WindowsIndexSearch","programdata\microsoft\search\data\applications\windows\*"
+  "latro_Microsoft","WindowsIndexSearch/WindowsIndexSearch - User","Users\*\AppData\Roaming\Microsoft\Search\Data\Applications\S-1*\*"
+  "latro_Microsoft","WindowsIndexSearch/GatherLogs - User","Users\*\AppData\Roaming\Microsoft\Search\Data\Applications\S-1*\GatherLogs\**"
+  "latro_Microsoft","WindowsIndexSearch/GatherLogs","programdata\microsoft\search\data\applications\windows\GatherLogs\**"
+  "latro_Microsoft","WindowsServerDNSAndDHCP/DNS Netlogon files","Windows\System32\config\**\netlogon.*"
+  "latro_Microsoft","WindowsServerDNSAndDHCP/DNS files","Windows\System32\dns\**"
+  "latro_Microsoft","WindowsServerDNSAndDHCP/DHCP files","Windows\System32\dhcp\**"
+  "latro_Microsoft","WindowsTimeline/ActivitiesCache.db","Users\*\AppData\Local\ConnectedDevicesPlatform\**\ActivitiesCache.db*"
+  "latro_Microsoft","Amcache/Amcache","Windows\AppCompat\Programs\Amcache.hve"
+  "latro_Microsoft","Amcache/Amcache","Windows.old\Windows\AppCompat\Programs\Amcache.hve"
+  "latro_Microsoft","Amcache/Amcache transaction files","Windows\AppCompat\Programs\Amcache.hve.LOG*"
+  "latro_Microsoft","Amcache/Amcache transaction files","Windows.old\Windows\AppCompat\Programs\Amcache.hve.LOG*"
+  "latro_Microsoft","Amcache/Amcache databases","Windows\AppCompat\Programs\*.db"
+  "latro_Microsoft","Amcache/Amcache databases","Windows.old\Windows\AppCompat\Programs\*.db"
+  "latro_Microsoft","AppCompatPCA/AppCompat PCA Folder","Windows\appcompat\pca\*"
+  "latro_Microsoft","Prefetch/Prefetch","Windows\prefetch\*.pf"
+  "latro_Microsoft","Prefetch/Prefetch","Windows.old\Windows\prefetch\*.pf"
+  "latro_Microsoft","RecentFileCache/RecentFileCache","Windows\AppCompat\Programs\RecentFileCache.bcf"
+  "latro_Microsoft","RecentFileCache/RecentFileCache","Windows.old\Windows\AppCompat\Programs\RecentFileCache.bcf"
+  "latro_Microsoft","Syscache/Syscache","System Volume Information\Syscache.hve"
+  "latro_Microsoft","Syscache/Syscache transaction files","System Volume Information\Syscache.hve.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/SAM registry transaction files","Windows\System32\config\SAM.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/SAM registry transaction files","Windows.old\Windows\System32\config\SAM.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/SECURITY registry transaction files","Windows\System32\config\SECURITY.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/SECURITY registry transaction files","Windows.old\Windows\System32\config\SECURITY.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/SYSTEM registry transaction files","Windows\System32\config\SYSTEM.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/SYSTEM registry transaction files","Windows.old\Windows\System32\config\SYSTEM.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/SAM registry hive","Windows\System32\config\SAM"
+  "latro_Microsoft","RegistryHivesSystem/SAM registry hive","Windows.old\Windows\System32\config\SAM"
+  "latro_Microsoft","RegistryHivesSystem/SECURITY registry hive","Windows\System32\config\SECURITY"
+  "latro_Microsoft","RegistryHivesSystem/SECURITY registry hive","Windows.old\Windows\System32\config\SECURITY"
+  "latro_Microsoft","RegistryHivesSystem/SYSTEM registry hive","Windows\System32\config\SYSTEM"
+  "latro_Microsoft","RegistryHivesSystem/SYSTEM registry hive","Windows.old\Windows\System32\config\SYSTEM"
+  "latro_Microsoft","RegistryHivesSystem/RegBack registry transaction files","Windows\System32\config\RegBack\*.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/RegBack registry transaction files","Windows.old\Windows\System32\config\RegBack\*.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/SAM registry hive (RegBack)","Windows\System32\config\RegBack\SAM"
+  "latro_Microsoft","RegistryHivesSystem/SAM registry hive (RegBack)","Windows.old\Windows\System32\config\RegBack\SAM"
+  "latro_Microsoft","RegistryHivesSystem/SECURITY registry hive (RegBack)","Windows\System32\config\RegBack\SECURITY"
+  "latro_Microsoft","RegistryHivesSystem/SECURITY registry hive (RegBack)","Windows.old\Windows\System32\config\RegBack\SECURITY"
+  "latro_Microsoft","RegistryHivesSystem/SOFTWARE registry hive (RegBack)","Windows\System32\config\RegBack\SOFTWARE"
+  "latro_Microsoft","RegistryHivesSystem/SOFTWARE registry hive (RegBack)","Windows.old\Windows\System32\config\RegBack\SOFTWARE"
+  "latro_Microsoft","RegistryHivesSystem/SYSTEM registry hive (RegBack)","Windows\System32\config\RegBack\SYSTEM"
+  "latro_Microsoft","RegistryHivesSystem/SYSTEM registry hive (RegBack)","Windows.old\Windows\System32\config\RegBack\SYSTEM"
+  "latro_Microsoft","RegistryHivesSystem/SYSTEM registry hive (RegBack)","Windows\System32\config\RegBack\SYSTEM1"
+  "latro_Microsoft","RegistryHivesSystem/SYSTEM registry hive (RegBack)","Windows.old\Windows\System32\config\RegBack\SYSTEM1"
+  "latro_Microsoft","RegistryHivesSystem/System Profile registry hive","Windows\System32\config\systemprofile\NTUSER.DAT"
+  "latro_Microsoft","RegistryHivesSystem/System Profile registry hive","Windows.old\Windows\System32\config\systemprofile\NTUSER.DAT"
+  "latro_Microsoft","RegistryHivesSystem/System Profile registry transaction files","Windows\System32\config\systemprofile\NTUSER.DAT.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/System Profile registry transaction files","Windows.old\Windows\System32\config\systemprofile\NTUSER.DAT.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/Local Service registry hive","Windows\ServiceProfiles\LocalService\NTUSER.DAT"
+  "latro_Microsoft","RegistryHivesSystem/Local Service registry hive","Windows.old\Windows\ServiceProfiles\LocalService\NTUSER.DAT"
+  "latro_Microsoft","RegistryHivesSystem/Local Service registry transaction files","Windows\ServiceProfiles\LocalService\NTUSER.DAT.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/Local Service registry transaction files","Windows.old\Windows\ServiceProfiles\LocalService\NTUSER.DAT.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/Network Service registry hive","Windows\ServiceProfiles\NetworkService\NTUSER.DAT"
+  "latro_Microsoft","RegistryHivesSystem/Network Service registry hive","Windows.old\Windows\ServiceProfiles\NetworkService\NTUSER.DAT"
+  "latro_Microsoft","RegistryHivesSystem/Network Service registry transaction files","Windows\ServiceProfiles\NetworkService\NTUSER.DAT.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/Network Service registry transaction files","Windows.old\Windows\ServiceProfiles\NetworkService\NTUSER.DAT.LOG*"
+  "latro_Microsoft","RegistryHivesSystem/System Restore Points Registry Hives (XP)","System Volume Information\_restore*\RP*\snapshot\_REGISTRY_*"
+  "latro_Microsoft","RegistryHivesUser/NTUSER.DAT registry hive XP","Documents and Settings\*\NTUSER.DAT*"
+  "latro_Microsoft","RegistryHivesUser/NTUSER.DAT registry hive","Users\*\NTUSER.DAT*"
+  "latro_Microsoft","RegistryHivesUser/NTUSER.DAT registry transaction files","Users\*\NTUSER.DAT.LOG*"
+  "latro_Microsoft","RegistryHivesUser/NTUSER.DAT DEFAULT registry hive","Windows\System32\config\DEFAULT"
+  "latro_Microsoft","RegistryHivesUser/NTUSER.DAT DEFAULT registry hive","Windows.old\Windows\System32\config\DEFAULT"
+  "latro_Microsoft","RegistryHivesUser/NTUSER.DAT DEFAULT transaction files","Windows\System32\config\DEFAULT.LOG*"
+  "latro_Microsoft","RegistryHivesUser/NTUSER.DAT DEFAULT transaction files","Windows.old\Windows\System32\config\DEFAULT.LOG*"
+  "latro_Microsoft","RegistryHivesUser/UsrClass.dat registry hive","Users\*\AppData\Local\Microsoft\Windows\UsrClass.dat*"
+  "latro_Microsoft","RegistryHivesUser/UsrClass.dat registry transaction files","Users\*\AppData\Local\Microsoft\Windows\UsrClass.dat.LOG*"
+  "latro_Microsoft","RegistryHivesMSIXApps/Registry.dat MSIX Hive","Users\*\AppData\Local\Packages\*\SystemAppData\Helium\Registry.dat*"
+  "latro_Microsoft","RegistryHivesMSIXApps/Registry.dat MSIX Hive","Program Files\WindowsApps\*\Registry.dat*"
+  "latro_Microsoft","RegistryHivesMSIXApps/Registry.dat MSIX Hive","Windows\SystemApps\*\Registry.dat*"
+  "latro_Microsoft","RegistryHivesMSIXApps/settings.dat MSIX Hive","Users\*\AppData\Local\Packages\*\Settings\settings.dat*"
+  "latro_Microsoft","RegistryHivesMSIXApps/User.dat MSIX Hive","Users\*\AppData\Local\Packages\*\SystemAppData\Helium\User.dat*"
+  "latro_Microsoft","RegistryHivesMSIXApps/UserClasses.dat MSIX Hive","Users\*\AppData\Local\Packages\*\SystemAppData\Helium\UserClasses.dat*"
+  "latro_Browsers","latro_Browsers/Edge Bookmarks","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Edge Cookies","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Network\Cookies*"
+  "latro_Browsers","latro_Browsers/Edge Web Data","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Edge History","Users\*\AppData\Local\Microsoft\Edge\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Edge Shortcuts","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Edge Preferences","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Edge Secure Preferences","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Edge SyncData Database","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Sync Data\SyncData.sqlite3"
+  "latro_Browsers","latro_Browsers/Edge Sessions Folder","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Edge Current Session","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Edge Current Tabs","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Edge Last Session","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/Edge Last Tabs","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Edge Local Storage","Users\*\AppData\Local\Microsoft\Edge\User Data\*\Local Storage\leveldb\**"
+  "latro_Browsers","latro_Browsers/Edge Beta Bookmarks","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Edge Beta Cookies","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Network\Cookies*"
+  "latro_Browsers","latro_Browsers/Edge Beta Web Data","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Edge Beta History","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Edge Beta Shortcuts","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Edge Beta Preferences","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Browser Preferences","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Edge Beta SyncData Database","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Sync Data\SyncData.sqlite3"
+  "latro_Browsers","latro_Browsers/Edge Beta Sessions Folder","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Edge Beta Current Session","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Edge Beta Current Tabs","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Edge Beta Last Session","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/Edge Beta Last Tabs","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Edge Beta Local Storage","Users\*\AppData\Local\Microsoft\Edge Beta\User Data\*\Local Storage\leveldb\**"
+  "latro_Browsers","latro_Browsers/Edge Dev Bookmarks","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Edge Dev Cookies","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Network\Cookies*"
+  "latro_Browsers","latro_Browsers/Edge Dev Web Data","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Edge Dev History","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Edge Dev Shortcuts","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Edge Dev Preferences","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Browser Preferences","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Edge Dev SyncData Database","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Sync Data\SyncData.sqlite3"
+  "latro_Browsers","latro_Browsers/Edge Dev Sessions Folder","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Edge Dev Current Session","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Edge Dev Current Tabs","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Edge Dev Last Session","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/Edge Dev Last Tabs","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Edge Dev Local Storage","Users\*\AppData\Local\Microsoft\Edge Dev\User Data\*\Local Storage\leveldb\**"
+  "latro_Browsers","latro_Browsers/Edge SxS Bookmarks","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Edge SxS Cookies","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Network\Cookies*"
+  "latro_Browsers","latro_Browsers/Edge SxS Web Data","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Edge SxS History","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Edge SxS Shortcuts","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Edge SxS Preferences","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Browser Preferences","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Edge SxS SyncData Database","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Sync Data\SyncData.sqlite3"
+  "latro_Browsers","latro_Browsers/Edge SxS Sessions Folder","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Edge SxS Current Session","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Edge SxS Current Tabs","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Edge SxS Last Session","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/Edge SxS Last Tabs","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Edge SxS Local Storage","Users\*\AppData\Local\Microsoft\Edge SxS\User Data\*\Local Storage\leveldb\**"
+  "latro_Browsers","latro_Browsers/Chrome Bookmarks","Users\*\AppData\Local\Google\Chrome\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Chrome Cookies","Users\*\AppData\Local\Google\Chrome\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\Google\Chrome\User Data\*\Network\Cookies*"
+  "latro_Browsers","latro_Browsers/Browser Extensions","Users\*\AppData\Local\Google\Chrome\User Data\*\Extension Activity"
+  "latro_Browsers","latro_Browsers/Chrome Web Data","Users\*\AppData\Local\Google\Chrome\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Chrome History","Users\*\AppData\Local\Google\Chrome\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Chrome Shortcuts","Users\*\AppData\Local\Google\Chrome\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Browser History","Users\*\AppData\Local\Google\Chrome\User Data\*\Archived History*"
+  "latro_Browsers","latro_Browsers/Chrome Preferences","Users\*\AppData\Local\Google\Chrome\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Browser Preferences","Users\*\AppData\Local\Google\Chrome\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Chrome SyncData Database","Users\*\AppData\Local\Google\Chrome\User Data\*\Sync Data\SyncData.sqlite3"
+  "latro_Browsers","latro_Browsers/Chrome Sessions Folder","Users\*\AppData\Local\Google\Chrome\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Chrome Current Session","Users\*\AppData\Local\Google\Chrome\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Chrome Current Tabs","Users\*\AppData\Local\Google\Chrome\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Chrome Last Session","Users\*\AppData\Local\Google\Chrome\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/Chrome Last Tabs","Users\*\AppData\Local\Google\Chrome\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Browser Web Storage","Users\*\AppData\Local\Google\Chrome\User Data\*\Local Storage\**"
+  "latro_Browsers","latro_Browsers/Chrome Beta Bookmarks","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Chrome Beta Web Data","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Chrome Beta History","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Chrome Beta Shortcuts","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Chrome Beta Preferences","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Browser Preferences","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Chrome Beta SyncData Database","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Sync Data\SyncData.sqlite3"
+  "latro_Browsers","latro_Browsers/Chrome Beta Sessions Folder","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Chrome Beta Current Session","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Chrome Beta Current Tabs","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Chrome Beta Last Session","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/Chrome Beta Last Tabs","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Chrome Beta Local Storage","Users\*\AppData\Local\Google\Chrome Beta\User Data\*\Local Storage\leveldb\**"
+  "latro_Browsers","latro_Browsers/Chrome Dev Bookmarks","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Chrome Dev Web Data","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Chrome Dev History","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Chrome Dev Shortcuts","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Chrome Dev Preferences","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Browser Preferences","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Chrome Dev SyncData Database","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Sync Data\SyncData.sqlite3"
+  "latro_Browsers","latro_Browsers/Chrome Dev Sessions Folder","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Chrome Dev Current Session","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Chrome Dev Current Tabs","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Chrome Dev Last Session","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/Chrome Dev Last Tabs","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Chrome Dev Local Storage","Users\*\AppData\Local\Google\Chrome Dev\User Data\*\Local Storage\leveldb\**"
+  "latro_Browsers","latro_Browsers/Chrome SxS Bookmarks","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Chrome SxS Web Data","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Chrome SxS History","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Chrome SxS Shortcuts","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Chrome SxS Preferences","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Browser Preferences","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Chrome SxS SyncData Database","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Sync Data\SyncData.sqlite3"
+  "latro_Browsers","latro_Browsers/Chrome SxS Sessions Folder","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Chrome SxS Current Session","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Chrome SxS Current Tabs","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Chrome SxS Last Session","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/Chrome SxS Last Tabs","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Chrome SxS Local Storage","Users\*\AppData\Local\Google\Chrome SxS\User Data\*\Local Storage\leveldb\**"
+  "latro_Browsers","latro_Browsers/Chromium Bookmarks","Users\*\AppData\Local\Chromium\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\Chromium\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Chromium Web Data","Users\*\AppData\Local\Chromium\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Chromium History","Users\*\AppData\Local\Chromium\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Chromium Shortcuts","Users\*\AppData\Local\Chromium\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Chromium Preferences","Users\*\AppData\Local\Chromium\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Chromium Secure Preferences","Users\*\AppData\Local\Chromium\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Chromium SyncData Database","Users\*\AppData\Local\Chromium\User Data\*\Sync Data\SyncData.sqlite3"
+  "latro_Browsers","latro_Browsers/Chromium Sessions Folder","Users\*\AppData\Local\Chromium\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Chromium Current Session","Users\*\AppData\Local\Chromium\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Chromium Current Tabs","Users\*\AppData\Local\Chromium\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Chromium Last Session","Users\*\AppData\Local\Chromium\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/Chromium Last Tabs","Users\*\AppData\Local\Chromium\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Chromium Local Storage","Users\*\AppData\Local\Chromium\User Data\*\Local Storage\leveldb\**"
+  "latro_Browsers","latro_Browsers/Bookmarks","Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Cookies","Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Web Data","Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/History","Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Shortcuts","Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Preferences","Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Browser Preferences","Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Login Data","Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\Login Data"
+  "latro_Browsers","latro_Browsers/Browser Sessions","Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Current Session","Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Current Tabs","Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Vivaldi Bookmarks","Users\*\AppData\Local\Vivaldi\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\Vivaldi\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Vivaldi Web Data","Users\*\AppData\Local\Vivaldi\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Vivaldi History","Users\*\AppData\Local\Vivaldi\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Vivaldi Preferences","Users\*\AppData\Local\Vivaldi\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Vivaldi Secure Preferences","Users\*\AppData\Local\Vivaldi\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Vivaldi Login Data","Users\*\AppData\Local\Vivaldi\User Data\*\Login Data"
+  "latro_Browsers","latro_Browsers/Vivaldi Sessions Folder","Users\*\AppData\Local\Vivaldi\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Yandex Bookmarks","Users\*\AppData\Local\Yandex\YandexBrowser\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\Yandex\YandexBrowser\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Yandex Web Data","Users\*\AppData\Local\Yandex\YandexBrowser\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Yandex History","Users\*\AppData\Local\Yandex\YandexBrowser\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Yandex Shortcuts","Users\*\AppData\Local\Yandex\YandexBrowser\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Yandex Preferences","Users\*\AppData\Local\Yandex\YandexBrowser\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Browser Preferences","Users\*\AppData\Local\Yandex\YandexBrowser\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Yandex Sessions Folder","Users\*\AppData\Local\Yandex\YandexBrowser\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Arc Bookmarks","Users\*\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Arc Cookies","Users\*\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\Network\Cookies*"
+  "latro_Browsers","latro_Browsers/Arc Web Data","Users\*\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Arc History","Users\*\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Arc Shortcuts","Users\*\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Arc Preferences","Users\*\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Arc SyncData Database","Users\*\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\Sync Data\**"
+  "latro_Browsers","latro_Browsers/Arc Sessions Folder","Users\*\AppData\Local\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/CocCoc Bookmarks","Users\*\AppData\Local\CocCoc\Browser\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\CocCoc\Browser\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/CocCoc Web Data","Users\*\AppData\Local\CocCoc\Browser\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/CocCoc History","Users\*\AppData\Local\CocCoc\Browser\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/CocCoc Shortcuts","Users\*\AppData\Local\CocCoc\Browser\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/CocCoc Preferences","Users\*\AppData\Local\CocCoc\Browser\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/CocCoc SyncData Database","Users\*\AppData\Local\CocCoc\Browser\User Data\*\Sync Data\**"
+  "latro_Browsers","latro_Browsers/CocCoc Sessions Folder","Users\*\AppData\Local\CocCoc\Browser\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/CocCoc Current Session","Users\*\AppData\Local\CocCoc\Browser\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/CocCoc Current Tabs","Users\*\AppData\Local\CocCoc\Browser\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/CocCoc Last Session","Users\*\AppData\Local\CocCoc\Browser\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/CocCoc Last Tabs","Users\*\AppData\Local\CocCoc\Browser\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/QQ Browser Bookmarks","Users\*\AppData\Local\Tencent\QQBrowser\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\Tencent\QQBrowser\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/QQ Browser Web Data","Users\*\AppData\Local\Tencent\QQBrowser\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/QQ Browser History","Users\*\AppData\Local\Tencent\QQBrowser\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/QQ Browser Shortcuts","Users\*\AppData\Local\Tencent\QQBrowser\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/QQ Browser Preferences","Users\*\AppData\Local\Tencent\QQBrowser\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/QQ Browser SyncData Database","Users\*\AppData\Local\Tencent\QQBrowser\User Data\*\Sync Data\**"
+  "latro_Browsers","latro_Browsers/QQ Browser Sessions Folder","Users\*\AppData\Local\Tencent\QQBrowser\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/QQ Browser Current Session","Users\*\AppData\Local\Tencent\QQBrowser\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/QQ Browser Current Tabs","Users\*\AppData\Local\Tencent\QQBrowser\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/QQ Browser Last Session","Users\*\AppData\Local\Tencent\QQBrowser\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/QQ Browser Last Tabs","Users\*\AppData\Local\Tencent\QQBrowser\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/UCBrowser Bookmarks","Users\*\AppData\Local\UCBrowser\User Data*\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\UCBrowser\User Data*\*\Cookies*"
+  "latro_Browsers","latro_Browsers/UCBrowser Web Data","Users\*\AppData\Local\UCBrowser\User Data*\*\Web Data*"
+  "latro_Browsers","latro_Browsers/UCBrowser History","Users\*\AppData\Local\UCBrowser\User Data*\*\History*"
+  "latro_Browsers","latro_Browsers/UCBrowser Shortcuts","Users\*\AppData\Local\UCBrowser\User Data*\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/UCBrowser Preferences","Users\*\AppData\Local\UCBrowser\User Data*\*\Preferences"
+  "latro_Browsers","latro_Browsers/UCBrowser SyncData Database","Users\*\AppData\Local\UCBrowser\User Data*\*\Sync Data\**"
+  "latro_Browsers","latro_Browsers/UCBrowser Sessions Folder","Users\*\AppData\Local\UCBrowser\User Data*\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/UCBrowser Current Session","Users\*\AppData\Local\UCBrowser\User Data*\*\Current Session"
+  "latro_Browsers","latro_Browsers/UCBrowser Current Tabs","Users\*\AppData\Local\UCBrowser\User Data*\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/UCBrowser Last Session","Users\*\AppData\Local\UCBrowser\User Data*\*\Last Session"
+  "latro_Browsers","latro_Browsers/UCBrowser Last Tabs","Users\*\AppData\Local\UCBrowser\User Data*\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/WaveBrowser bookmarks","Users\*\AppData\Local\WaveBrowser\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\WaveBrowser\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/WaveBrowser Web Data","Users\*\AppData\Local\WaveBrowser\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/WaveBrowser History","Users\*\AppData\Local\WaveBrowser\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/WaveBrowser Shortcuts","Users\*\AppData\Local\WaveBrowser\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/WaveBrowser Preferences","Users\*\AppData\Local\WaveBrowser\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/WaveBrowser SyncData Database","Users\*\AppData\Local\WaveBrowser\User Data\*\Sync Data\SyncData.sqlite3"
+  "latro_Browsers","latro_Browsers/WaveBrowser Login Data","Users\*\AppData\Local\WaveBrowser\User Data\*\Login Data"
+  "latro_Browsers","latro_Browsers/WaveBrowser Sessions Folder","Users\*\AppData\Local\WaveBrowser\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/WaveBrowser Current Session","Users\*\AppData\Local\WaveBrowser\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/WaveBrowser Current Tabs","Users\*\AppData\Local\WaveBrowser\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/WaveBrowser Last Session","Users\*\AppData\Local\WaveBrowser\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/WaveBrowser Last Tabs","Users\*\AppData\Local\WaveBrowser\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser bookmarks","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Web Data","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser History","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Shortcuts","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Preferences","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Secure Preferences","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser SyncData Database","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Sync Data\SyncData.sqlite3"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Login Data","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Login Data"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Sessions Folder","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Current Session","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Current Tabs","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Last Session","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Last Tabs","Users\*\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Supermium Bookmarks","Users\*\AppData\Local\Supermium\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Local\Supermium\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Supermium Web Data","Users\*\AppData\Local\Supermium\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Supermium History","Users\*\AppData\Local\Supermium\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Supermium Shortcuts","Users\*\AppData\Local\Supermium\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Supermium Preferences","Users\*\AppData\Local\Supermium\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Supermium Secure Preferences","Users\*\AppData\Local\Supermium\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/Supermium SyncData Database","Users\*\AppData\Local\Supermium\User Data\*\Sync Data\**"
+  "latro_Browsers","latro_Browsers/Supermium Sessions Folder","Users\*\AppData\Local\Supermium\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Supermium Current Session","Users\*\AppData\Local\Supermium\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Supermium Current Tabs","Users\*\AppData\Local\Supermium\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Supermium Last Session","Users\*\AppData\Local\Supermium\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/Supermium Last Tabs","Users\*\AppData\Local\Supermium\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Browser Bookmarks","Users\*\AppData\Local\Packages\Microsoft.MicrosoftEdge_*\AC\MicrosoftEdge\User\Default\DataStore\Data\nouser1\120712-0049\DBStore\Spartan.edb"
+  "latro_Browsers","latro_Browsers/Chrome Bookmarks XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Chrome Cookies XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Chrome Web Data XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Chrome History XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Chrome Shortcuts XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Chrome Preferences XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Chrome Login Data XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome\User Data\*\Login Data"
+  "latro_Browsers","latro_Browsers/Chrome Current Session XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/Chrome Current Tabs XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/Chrome Last Session XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/Chrome Last Tabs XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Chrome Beta Bookmarks XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Beta\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Chrome Beta Cookies XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Beta\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Chrome Beta Web Data XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Beta\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Chrome Beta History XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Beta\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Chrome Beta Shortcuts XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Beta\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Chrome Beta Preferences XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Beta\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Chrome Beta Login Data XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Beta\User Data\*\Login Data"
+  "latro_Browsers","latro_Browsers/Chrome Dev Bookmarks XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Dev\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Chrome Dev Cookies XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Dev\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Chrome Dev Web Data XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Dev\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Chrome Dev History XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Dev\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Chrome Dev Shortcuts XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Dev\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Chrome Dev Preferences XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Dev\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Chrome Dev Login Data XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome Dev\User Data\*\Login Data"
+  "latro_Browsers","latro_Browsers/Chrome SxS Bookmarks XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome SxS\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Chrome SxS Cookies XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome SxS\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Chrome SxS Web Data XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome SxS\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Chrome SxS History XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome SxS\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Chrome SxS Shortcuts XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome SxS\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Chrome SxS Preferences XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome SxS\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Chrome SxS Login Data XP","Documents and Settings\*\Local Settings\Application Data\Google\Chrome SxS\User Data\*\Login Data"
+  "latro_Browsers","latro_Browsers/Chromium Bookmarks XP","Documents and Settings\*\Local Settings\Application Data\Chromium\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Chromium Cookies XP","Documents and Settings\*\Local Settings\Application Data\Chromium\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Chromium Web Data XP","Documents and Settings\*\Local Settings\Application Data\Chromium\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Chromium History XP","Documents and Settings\*\Local Settings\Application Data\Chromium\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Chromium Shortcuts XP","Documents and Settings\*\Local Settings\Application Data\Chromium\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Chromium Preferences XP","Documents and Settings\*\Local Settings\Application Data\Chromium\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Chromium Login Data XP","Documents and Settings\*\Local Settings\Application Data\Chromium\User Data\*\Login Data"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser bookmarks XP","Documents and Settings\*\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Cookies XP","Documents and Settings\*\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Web Data XP","Documents and Settings\*\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser History XP","Documents and Settings\*\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Shortcuts XP","Documents and Settings\*\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Preferences XP","Documents and Settings\*\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Prisma Access Browser Login Data XP","Documents and Settings\*\Local Settings\Application Data\Palo Alto Networks\PrismaAccessBrowser\User Data\*\Login Data"
+  "latro_Browsers","latro_Browsers/Supermium Bookmarks XP","Documents and Settings\*\Application Data\Supermium\User Data\*\Bookmarks*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Documents and Settings\*\Application Data\Supermium\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/Supermium Web Data XP","Documents and Settings\*\Application Data\Supermium\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/Supermium History XP","Documents and Settings\*\Application Data\Supermium\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Supermium Shortcuts XP","Documents and Settings\*\Application Data\Supermium\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/Supermium Preferences XP","Documents and Settings\*\Application Data\Supermium\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/Supermium Sessions Folder XP","Documents and Settings\*\Application Data\Supermium\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Roaming\360se6\User Data\*\Cookies*"
+  "latro_Browsers","latro_Browsers/360 Secure Browser Web Data","Users\*\AppData\Roaming\360se6\User Data\*\Web Data*"
+  "latro_Browsers","latro_Browsers/360 Secure Browser History","Users\*\AppData\Roaming\360se6\User Data\*\360History*"
+  "latro_Browsers","latro_Browsers/360 Secure Browser Shortcuts","Users\*\AppData\Roaming\360se6\User Data\*\Shortcuts*"
+  "latro_Browsers","latro_Browsers/360 Secure Browser Preferences","Users\*\AppData\Roaming\360se6\User Data\*\Preferences"
+  "latro_Browsers","latro_Browsers/360 Secure Browser Secure Preferences","Users\*\AppData\Roaming\360se6\User Data\*\Secure Preferences"
+  "latro_Browsers","latro_Browsers/360 Secure Browser SyncData Database","Users\*\AppData\Roaming\360se6\User Data\*\Sync Data\**"
+  "latro_Browsers","latro_Browsers/360 Secure Browser Sessions Folder","Users\*\AppData\Roaming\360se6\User Data\*\Sessions\*"
+  "latro_Browsers","latro_Browsers/360 Secure Browser Current Session","Users\*\AppData\Roaming\360se6\User Data\*\Current Session"
+  "latro_Browsers","latro_Browsers/360 Secure Browser Current Tabs","Users\*\AppData\Roaming\360se6\User Data\*\Current Tabs"
+  "latro_Browsers","latro_Browsers/360 Secure Browser Last Session","Users\*\AppData\Roaming\360se6\User Data\*\Last Session"
+  "latro_Browsers","latro_Browsers/360 Secure Browser Last Tabs","Users\*\AppData\Roaming\360se6\User Data\*\Last Tabs"
+  "latro_Browsers","latro_Browsers/Cookies","Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\cookies.sqlite*"
+  "latro_Browsers","latro_Browsers/Extensions","Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\extensions.json"
+  "latro_Browsers","latro_Browsers/Addons","Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\addons.sqlite*"
+  "latro_Browsers","latro_Browsers/Form history","Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\formhistory.sqlite*"
+  "latro_Browsers","latro_Browsers/Places","Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\places.sqlite*"
+  "latro_Browsers","latro_Browsers/Downloads","Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\downloads.sqlite*"
+  "latro_Browsers","latro_Browsers/Preferences","Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\prefs.js"
+  "latro_Browsers","latro_Browsers/Browser Preferences","Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\signedinuser.json"
+  "latro_Browsers","latro_Browsers/Password","Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\logins.json"
+  "latro_Browsers","latro_Browsers/Sessionstore","Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\sessionstore*"
+  "latro_Browsers","latro_Browsers/Sessionstore Folder","Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\sessionstore-backups\**"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Users\*\AppData\Roaming\Microsoft\Windows\Cookies\**"
+  "latro_Browsers","latro_Browsers/Cookies XP","Documents and Settings\*\Application Data\Mozilla\Firefox\Profiles\*\cookies.sqlite*"
+  "latro_Browsers","latro_Browsers/Addons XP","Documents and Settings\*\Application Data\Mozilla\Firefox\Profiles\*\addons.sqlite*"
+  "latro_Browsers","latro_Browsers/Form history XP","Documents and Settings\*\Application Data\Mozilla\Firefox\Profiles\*\formhistory.sqlite*"
+  "latro_Browsers","latro_Browsers/Places XP","Documents and Settings\*\Application Data\Mozilla\Firefox\Profiles\*\places.sqlite*"
+  "latro_Browsers","latro_Browsers/Downloads XP","Documents and Settings\*\Application Data\Mozilla\Firefox\Profiles\*\downloads.sqlite*"
+  "latro_Browsers","latro_Browsers/Browser History","Documents and Settings\*\Application Data\Mozilla\Firefox\Profiles\*\history.dat"
+  "latro_Browsers","latro_Browsers/Password XP","Documents and Settings\*\Application Data\Mozilla\Firefox\Profiles\*\logins.json"
+  "latro_Browsers","latro_Browsers/Sessionstore XP","Documents and Settings\*\Application Data\Mozilla\Firefox\Profiles\*\sessionstore*"
+  "latro_Browsers","latro_Browsers/Browser Cookies","Documents and Settings\*\Cookies\**"
+  "latro_Browsers","latro_Browsers/SYSTEM Chrome History","Windows\system32\config\systemprofile\AppData\Local\Google\Chrome\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/SYSTEM Chrome Beta History","Windows\system32\config\systemprofile\AppData\Local\Google\Chrome Beta\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/SYSTEM Chrome Dev History","Windows\system32\config\systemprofile\AppData\Local\Google\Chrome Dev\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/SYSTEM Chrome SxS History","Windows\system32\config\systemprofile\AppData\Local\Google\Chrome SxS\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/SYSTEM Chromium History","Windows\system32\config\systemprofile\AppData\Local\Chromium\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/SYSTEM Chrome History","Windows\system32\config\systemprofile\AppData\Local\Palo Alto Networks\PrismaAccessBrowser\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/SYSTEM Supermium History","Windows\system32\config\systemprofile\AppData\Local\Supermium\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/SYSTEM WaveBrowser History","Windows\system32\config\systemprofile\AppData\Local\WaveBrowser\User Data\*\History*"
+  "latro_Browsers","latro_Browsers/Browser History","Users\*\AppData\Roaming\Opera Software\Opera Stable\History*"
+  "latro_Browsers","latro_Browsers/Browser History","Users\*\AppData\Roaming\Opera Software\Opera Stable\*\History*"
+  "latro_Browsers","latro_Browsers/Browser History","Users\*\AppData\Roaming\Microsoft\Windows\IEDownloadHistory\index.dat"
+  "latro_Browsers","latro_Browsers/Browser History","Users\*\AppData\Roaming\Opera\Opera\global_history.dat"
+  "latro_Browsers","latro_Browsers/Browser History","Users\*\AppData\Roaming\Opera\Opera\typed_history.xml"
+  "latro_Browsers","latro_Browsers/Browser History","Users\*\AppData\Roaming\Apple Computer\Safari\History.plist"
+  "latro_Browsers","latro_Browsers/Browser History","Users\*\AppData\Roaming\Apple Computer\Safari\Downloads.plist"
+  "latro_Browsers","latro_Browsers/Browser History","Documents and Settings\*\Application Data\Opera\Opera\global_history.dat"
+  "latro_Browsers","latro_Browsers/Browser History","Documents and Settings\*\Application Data\Opera\Opera\typed_history.xml"
+  "latro_Browsers","latro_Browsers/Browser History","Documents and Settings\*\Application Data\Apple Computer\Safari\History.plist"
+  "latro_Browsers","latro_Browsers/Browser History","Documents and Settings\*\Local Settings\History\History.IE5\**\index.dat"
+  "latro_Browsers","latro_Browsers/Browser Sessions","Documents and Settings\*\Local Settings\Application Data\Microsoft\Internet Explorer\Recovery\**"
+  "latro_Browsers","latro_Browsers/Browser Web Storage","Users\*\AppData\LocalLow\Microsoft\Internet Explorer\DOMStore\**"
+  "latro_Browsers","latro_Browsers/Browser Web Storage","Documents and Settings\*\Local Settings\Application Data\Microsoft\Internet Explorer\DOMStore\**"
+  "latro_Browsers","InternetExplorer/Index.dat History","Documents and Settings\*\Local Settings\History\History.IE5\index.dat"
+  "latro_Browsers","InternetExplorer/Index.dat History subdirectory","Documents and Settings\*\Local Settings\History\History.IE5\*\index.dat"
+  "latro_Browsers","InternetExplorer/Index.dat cookies","Documents and Settings\*\Cookies\index.dat"
+  "latro_Browsers","InternetExplorer/Index.dat UserData","Documents and Settings\*\Application Data\Microsoft\Internet Explorer\UserData\index.dat"
+  "latro_Browsers","InternetExplorer/Index.dat Office XP","Documents and Settings\*\Application Data\Microsoft\Office\Recent\index.dat"
+  "latro_Browsers","InternetExplorer/Index.dat Office","Users\*\AppData\Roaming\Microsoft\Office\Recent\index.dat"
+  "latro_Browsers","InternetExplorer/Local Internet Explorer folder","Users\*\AppData\Local\Microsoft\Internet Explorer\**"
+  "latro_Browsers","InternetExplorer/Roaming Internet Explorer folder","Users\*\AppData\Roaming\Microsoft\Internet Explorer\**"
+  "latro_Browsers","InternetExplorer/IE 9/10 History","Users\*\AppData\Local\Microsoft\Windows\History\**"
+  "latro_Browsers","InternetExplorer/IE 9/10 Cookies","Users\*\AppData\Local\Microsoft\Windows\Cookies\**"
+  "latro_Browsers","InternetExplorer/IE 9/10 Download History","Users\*\AppData\Local\Microsoft\Windows\IEDownloadHistory\**"
+  "latro_Browsers","InternetExplorer/IE 11 Metadata","Users\*\AppData\Local\Microsoft\Windows\WebCache\*"
+  "latro_Browsers","InternetExplorer/IE 11 Cookies","Users\*\AppData\Local\Microsoft\Windows\INetCookies\**"
+  '''
+  // End globs
+
+sources:
+  - name: SearchGlobs
+    query: |
+      // Not materialised (<=): over VQL_MATERIALIZE_ROW_LIMIT rows it would go
+      // to a temporary file, from which memoize() finds no rule.
+      LET SelectedGlobs = SELECT Target, Rule, Glob
+        FROM parse_csv(accessor="data", filename=GlobTable)
+        WHERE Target IN Targets
+
+      LET RuleOfGlob <= memoize(query=SelectedGlobs, key="Glob")
+
+      SELECT * FROM SelectedGlobs
+    notebook:
+      - type: none
+
+  - name: All_Matches_Metadata
+    query: |
+      // Metafiles and streams are only in the ntfs accessor. The auto accessor
+      // opens a file through Windows and falls back to ntfs.
+      LET NTFSGlobs = SELECT Glob FROM SelectedGlobs
+        WHERE Glob =~ "[:$]" AND NOT Glob =~ "\\$Recycle.Bin"
+
+      LET OtherGlobs = SELECT Glob FROM SelectedGlobs
+        WHERE Glob =~ "\\$Recycle.Bin" OR NOT Glob =~ "[:$]"
+
+      // A drive that is not ready (no media, locked) has no file system.
+      LET LocalDrives = SELECT DeviceID AS Device, FileSystem = "NTFS" AS IsNTFS
+        FROM wmi(query="SELECT DeviceID, FileSystem FROM Win32_LogicalDisk WHERE DriveType <> 4",
+                 namespace="ROOT/CIMV2")
+        WHERE FileSystem
+
+      LET DrivesNotNTFS <= SELECT DeviceID AS Device
+        FROM wmi(query="SELECT DeviceID FROM Win32_LogicalDisk WHERE DriveType = 4 OR FileSystem <> 'NTFS'",
+                 namespace="ROOT/CIMV2")
+
+      LET ChosenDrives = SELECT _value AS Device,
+          NOT upcase(string=_value) IN DrivesNotNTFS.Device AS IsNTFS
+        FROM foreach(row=Devices)
+
+      LET DrivesFound <= SELECT * FROM if(condition=Devices,
+                                          then=ChosenDrives, else=LocalDrives)
+
+      // Where Windows lists no drive, the system drive alone.
+      LET Drives <= SELECT * FROM if(condition=DrivesFound,
+        then=DrivesFound,
+        else={
+          SELECT expand(path="%SystemDrive%") AS Device, TRUE AS IsNTFS
+          FROM scope()
+        })
+
+      LET _ <= log(message="Searching drives: %v",
+                   args=[join(array=Drives.Device, sep=", ")], dedup=-1)
+
+      LET FileAccessor(IsNTFS) = if(condition=VSS_MAX_AGE_DAYS > 0 AND IsNTFS,
+                                    then="ntfs_vss", else="auto")
+
+      LET FilesFound = SELECT * FROM foreach(
+        row=Drives,
+        query={
+          SELECT * FROM chain(
+            a={
+              SELECT *, "ntfs" AS Accessor
+              FROM if(condition=IsNTFS, then={
+                SELECT * FROM glob(globs=NTFSGlobs.Glob, accessor="ntfs", root=Device)
+              })
+            },
+            b={
+              SELECT *, FileAccessor(IsNTFS=IsNTFS) AS Accessor
+              FROM glob(globs=OtherGlobs.Glob,
+                        accessor=FileAccessor(IsNTFS=IsNTFS), root=Device)
+            })
+        })
+        WHERE NOT IsDir
+
+      LET AllResults <= SELECT get(item=RuleOfGlob, field=Globs[0]).Rule AS Rule,
+                               OSPath AS SourceFile,
+                               Size,
+                               Btime AS Created,
+                               Ctime AS Changed,
+                               Mtime AS Modified,
+                               Atime AS LastAccessed,
+                               Accessor
+        FROM FilesFound
+
+      SELECT * FROM AllResults
+    notebook:
+      - type: none
+
+  - name: Uploads
+    query: |
+      // Upload.Error says why a file could not be read. StoredSize and
+      // StoredSha256 are of the bytes stored, not of the source: a sparse file
+      // is stored without its empty ranges, which the .idx file beside it lists.
+      SELECT CopiedOnTimestamp,
+             SourceFile,
+             Upload.Path AS DestinationFile,
+             Size AS FileSize,
+             Upload.StoredSize || 0 AS StoredSize,
+             Upload.sha256 AS StoredSha256,
+             Created,
+             Changed,
+             Modified,
+             LastAccessed,
+             Upload
+      FROM foreach(
+        row={
+          SELECT * FROM AllResults
+          WHERE Size > 0
+          GROUP BY SourceFile
+        },
+        workers=WORKERS,
+        query={
+          SELECT timestamp(epoch=now()) AS CopiedOnTimestamp,
+                 SourceFile,
+                 Size,
+                 Created,
+                 Changed,
+                 Modified,
+                 LastAccessed,
+                 upload(file=SourceFile,
+                        accessor=Accessor,
+                        mtime=Modified) AS Upload
+          FROM scope()
+        })
+    notebook:
+      - type: none
+
+column_types:
+  - name: CopiedOnTimestamp
+    type: timestamp
+
+# The VQL is adapted from Windows.Triage.Targets
+# (https://github.com/Velocidex/velociraptor-triage-collector, commit 1dce52f),
+# Copyright (c) 2025 Mike Cohen, Rapid7. Most of the paths are from KapeFiles
+# (https://github.com/EricZimmerman/KapeFiles), Copyright (c) 2023 Eric
+# Zimmerman. Both are under this licence:
+#
+# MIT License
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
